@@ -3,13 +3,36 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdint.h>
 
+#define TRUE 1
+#define FALSE 0
 #define SIZE_S21_DECIMAL 4
+#define COUNT_BIT_ONE_BYTE 32
+
+#define s21_NAN (__builtin_nanf(""))
+#define s21_INF (__builtin_inff())
+#define is_nan(x) __builtin_isnan(x)
+#define is_inf(x) __builtin_isinf(x)
+
+#define DECIMAL_MAX (s21_decimal) { { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0 } }
+#define DECIMAL_MIN (s21_decimal) { { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 1 << 31 } }
 
 typedef struct {
     int bits[SIZE_S21_DECIMAL];
 } s21_decimal;
 
+typedef enum {
+  ARITHMETHIC_OK,
+  ARITHMETHIC_BIG_INFINITY,
+  ARITHMETHIC_SMALL_INFINITY,
+  ARITHMETHIC_ZERO_DIV
+} ARITHMETHIC_ERROR;
+
+typedef enum {
+  OK,
+  ERROR,
+} RESULT;
 
 /* Функции возвращают код ошибки:
  *0 - OK
