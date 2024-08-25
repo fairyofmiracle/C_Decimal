@@ -38,7 +38,7 @@ gcov_report: $(TARGET_COV) $(TEST_OBJ_COV)
 	$(CC) $(CFLAGS) $(GCOV_FLAGS) -o $(TEST_BIN) $(TEST_OBJ_COV) $(TARGET_COV) $(CHECK_LIBS)
 	./$(TEST_BIN)
 	mkdir -p $(GCOV_REPORT_DIR)
-	lcov -t "s21_string" -o $(GCOV_REPORT_DIR)/coverage.info -c -d .
+	lcov -t "s21_decimal" -o $(GCOV_REPORT_DIR)/coverage.info -c -d .
 	genhtml -o $(GCOV_REPORT_DIR) $(GCOV_REPORT_DIR)/coverage.info
 
 clean:
