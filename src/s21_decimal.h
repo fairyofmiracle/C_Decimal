@@ -9,6 +9,8 @@
 #define FALSE 0
 #define SIZE_S21_DECIMAL 4
 #define COUNT_BIT_ONE_BYTE 32
+#define MASK 0xFF //0b11111111
+#define START_SCALE_BIT 16
 
 #define s21_NAN (__builtin_nanf(""))
 #define s21_INF (__builtin_inff())
