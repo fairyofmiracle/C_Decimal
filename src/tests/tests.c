@@ -560,8 +560,8 @@ START_TEST(test_s21_div_11) {
     s21_decimal val2 = { .bits = {1, 1, 1, 655360} }; // 1844674407.8004518913
     s21_decimal result;
     int status = s21_div(val1, val2, &result);
-    ck_assert_int_eq(status, 0); // Ожидаем успех
-    ck_assert_int_eq(result.bits[0], 1); // Ожидаем результат {1, 0, 0, 0}
+    ck_assert_int_eq(status, 0); 
+    ck_assert_int_eq(result.bits[0], 1); // {1, 0, 0, 0}
 }
 END_TEST
 
@@ -570,8 +570,8 @@ START_TEST(test_s21_div_12) {
     s21_decimal val2 = { .bits = {1, 1, 1, 655360} }; // 1844674407.8004518913
     s21_decimal result;
     int status = s21_div(val2, val1, &result);
-    ck_assert_int_eq(status, 0); // Ожидаем успех
-    ck_assert_int_eq(result.bits[0], 1); // Ожидаем результат {1, 0, 0, 0}
+    ck_assert_int_eq(status, 0); 
+    ck_assert_int_eq(result.bits[0], 1); // {1, 0, 0, 0}
 }
 END_TEST
 
@@ -580,8 +580,8 @@ START_TEST(test_s21_div_13) {
     s21_decimal val2 = { .bits = {1, 1, 1, 983040} }; // 18446.744078004518913
     s21_decimal result;
     int status = s21_div(val1, val2, &result);
-    ck_assert_int_eq(status, 0); // Ожидаем успех
-    ck_assert_int_eq(result.bits[0], 100000); // Ожидаем результат {100000, 0, 0, 0}
+    ck_assert_int_eq(status, 0);
+    ck_assert_int_eq(result.bits[0], 100000); // {100000, 0, 0, 0}
 }
 END_TEST
 
@@ -590,48 +590,48 @@ START_TEST(test_s21_div_14) {
     s21_decimal val2 = { .bits = {1, 1, 1, 983040} }; // 18446.744078004518913
     s21_decimal result;
     int status = s21_div(val2, val1, &result);
-    ck_assert_int_eq(status, 0); // Ожидаем успех
-    ck_assert_int_eq(result.bits[0], 1); // Ожидаем результат {1, 0, 0, 327680}
+    ck_assert_int_eq(status, 0); 
+    ck_assert_int_eq(result.bits[0], 1); // {1, 0, 0, 327680}
 }
 END_TEST
 
-START_TEST(test_div_3) {
+START_TEST(test_s21_div_15) {
     s21_decimal val1 = { .bits = {1, 1, 1, 655360} }; // 1844674407.8004518913
     s21_decimal val2 = { .bits = {1, 10, 1, -2146500608} }; // -18446.744116659224577
     s21_decimal result;
     int status = s21_div(val1, val2, &result);
-    ck_assert_int_eq(status, 0); // Ожидаем успех
-    // Ожидаем результат {1019311944, 458670364, 542101085, -2145976320}
+    ck_assert_int_eq(status, 0); 
+    // {1019311944, 458670364, 542101085, -2145976320}
 }
 END_TEST
 
-START_TEST(test_div_3_inverse) {
+START_TEST(test_s21_div_16) {
     s21_decimal val1 = { .bits = {1, 1, 1, 655360} }; // 1844674407.8004518913
     s21_decimal val2 = { .bits = {1, 10, 1, -2146500608} }; // -18446.744116659224577
     s21_decimal result;
     int status = s21_div(val2, val1, &result);
-    ck_assert_int_eq(status, 0); // Ожидаем успех
-    // Ожидаем результат {260451598, 46702560, 5421, -2145648640}
+    ck_assert_int_eq(status, 0); 
+    // {260451598, 46702560, 5421, -2145648640}
 }
 END_TEST
 
-START_TEST(test_div_4) {
+START_TEST(test_s21_div_17) {
     s21_decimal val1 = { .bits = {1, 1, 1, 655360} }; // 1844674407.8004518913
     s21_decimal val2 = { .bits = {1, 10, 1, -2146500608} }; // -18446.744116659224577
     s21_decimal result;
     int status = s21_div(val1, val2, &result);
-    ck_assert_int_eq(status, 0); // Ожидаем успех
-    ck_assert_int_eq(result.bits[0], 1); // Ожидаем результат {1, 0, 0, -2147483648}
+    ck_assert_int_eq(status, 0); 
+    ck_assert_int_eq(result.bits[0], 1); // {1, 0, 0, -2147483648}
 }
 END_TEST
 
-START_TEST(test_div_4_inverse) {
+START_TEST(test_s21_div_18) {
     s21_decimal val1 = { .bits = {1, 1, 1, 655360} }; // 1844674407.8004518913
     s21_decimal val2 = { .bits = {1, 10, 1, -2146500608} }; // -18446.744116659224577
     s21_decimal result;
     int status = s21_div(val2, val1, &result);
-    ck_assert_int_eq(status, 0); // Ожидаем успех
-    ck_assert_int_eq(result.bits[0], 1); // Ожидаем результат {1, 0, 0, -2147483648}
+    ck_assert_int_eq(status, 0); 
+    ck_assert_int_eq(result.bits[0], 1); // {1, 0, 0, -2147483648}
 }
 END_TEST
 
@@ -639,7 +639,89 @@ END_TEST
 
 //is less
 
+START_TEST(test_s21_is_less_1) {
+    s21_decimal val1 = { .bits = {1, 2, 3, 655360} }; // 5534023222.9718589441
+    s21_decimal val2 = { .bits = {3, 2, 1, -2146828288} }; // -1844674408.2299486211
+    int result = s21_is_less(val1, val2);
+    ck_assert_int_eq(result, 0); 
+}
+END_TEST
+
+START_TEST(test_s21_is_less_2) {
+    s21_decimal val1 = { .bits = {1, 2, 3, -2146828288} }; // -5534023222.9718589441
+    s21_decimal val2 = { .bits = {3, 2, 1, -2146828288} }; // -1844674408.2299486211
+    int result = s21_is_less(val1, val2);
+    ck_assert_int_eq(result, 1); 
+}
+END_TEST
+
+START_TEST(test_s21_is_less_3) {
+    s21_decimal val1 = { .bits = {1, 2, 3, -2146566144} }; // -553402.32229718589441
+    s21_decimal val2 = { .bits = {3, 2, 1, -2146959360} }; // -184467440822.99486211
+    int result = s21_is_less(val1, val2);
+    ck_assert_int_eq(result, 0); 
+}
+END_TEST
+
+START_TEST(test_s21_is_less_4) {
+    s21_decimal val1 = { .bits = {10, 2, 3, -2146566144} }; // -553402.32229718589450
+    s21_decimal val2 = { .bits = {3, 2, 1, 524288} }; // 184467440822.99486211
+    int result = s21_is_less(val1, val2);
+    ck_assert_int_eq(result, 1); 
+}
+END_TEST
+
+START_TEST(test_s21_is_less_5) {
+    s21_decimal val1 = { .bits = {1, 2, 3, 917504} }; // 553402.32229718589441
+    s21_decimal val2 = { .bits = {1, 2, 3, 917504} }; // 553402.32229718589441
+    int result = s21_is_less(val1, val2);
+    ck_assert_int_eq(result, 0); 
+}
+END_TEST
+
+
 //is less or equal
+
+START_TEST(test_is_less_or_equal_1) {
+    s21_decimal val1 = { .bits = {1, 2, 3, 655360} }; // 5534023222.9718589441
+    s21_decimal val2 = { .bits = {3, 2, 1, -2146828288} }; // -1844674408.2299486211
+    int result = s21_is_less_or_equal(val1, val2);
+    ck_assert_int_eq(result, 0); // Ожидаем FALSE
+}
+END_TEST
+
+START_TEST(test_is_less_or_equal_2) {
+    s21_decimal val1 = { .bits = {1, 2, 3, -2146828288} }; // -5534023222.9718589441
+    s21_decimal val2 = { .bits = {3, 2, 1, -2146828288} }; // -1844674408.2299486211
+    int result = s21_is_less_or_equal(val1, val2);
+    ck_assert_int_eq(result, 1); // Ожидаем TRUE
+}
+END_TEST
+
+START_TEST(test_is_less_or_equal_3) {
+    s21_decimal val1 = { .bits = {1, 2, 3, -2146566144} }; // -553402.32229718589441
+    s21_decimal val2 = { .bits = {3, 2, 1, -2146959360} }; // -184467440822.99486211
+    int result = s21_is_less_or_equal(val1, val2);
+    ck_assert_int_eq(result, 0); // Ожидаем FALSE
+}
+END_TEST
+
+START_TEST(test_is_less_or_equal_4) {
+    s21_decimal val1 = { .bits = {10, 2, 3, -2146566144} }; // -553402.32229718589450
+    s21_decimal val2 = { .bits = {3, 2, 1, 524288} }; // 184467440822.99486211
+    int result = s21_is_less_or_equal(val1, val2);
+    ck_assert_int_eq(result, 1); // Ожидаем TRUE
+}
+END_TEST
+
+START_TEST(test_is_less_or_equal_5) {
+    s21_decimal val1 = { .bits = {1, 2, 3, 917504} }; // 553402.32229718589441
+    s21_decimal val2 = { .bits = {1, 2, 3, 917504} }; // 553402.32229718589441
+    int result = s21_is_less_or_equal(val1, val2);
+    ck_assert_int_eq(result, 1); // Ожидаем TRUE
+}
+END_TEST
+
 
 //is greater
 
@@ -741,11 +823,7 @@ Suite *s21_add_suite(void) {
     tcase_add_test(tc_core, test_s21_is_less_3);
     tcase_add_test(tc_core, test_s21_is_less_4);
     tcase_add_test(tc_core, test_s21_is_less_5);
-    tcase_add_test(tc_core, test_s21_is_less_6);
-    tcase_add_test(tc_core, test_s21_is_less_7);
-    tcase_add_test(tc_core, test_s21_is_less_8);
-    tcase_add_test(tc_core, test_s21_is_less_9);
-    tcase_add_test(tc_core, test_s21_is_less_10); 
+ 
 
     //s21_is_less_or_equal
     tcase_add_test(tc_core, test_s21_is_less_or_equal_1);
