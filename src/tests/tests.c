@@ -405,6 +405,55 @@ START_TEST(test_s21_mul_10) {
 }
 END_TEST
 
+START_TEST(test_s21_mul_11) {
+    s21_decimal val1 = { .bits = {1, 1, 1, 655360} }; // 1844674407.8004518913
+    s21_decimal val2 = { .bits = {1, 1, 1, 655360} }; // 1844674407.8004518913
+    s21_decimal result;
+    int status = s21_mul(val1, val2, &result);
+    ck_assert_int_eq(status, 0); 
+    ck_assert_int_eq(result.bits[0], 1652684285); {1652684285, 987621807, 1844674408, 655360}
+    ck_assert_int_eq(result.bits[1], 987621807);
+    ck_assert_int_eq(result.bits[2], 1844674408);
+}
+END_TEST
+
+START_TEST(test_s21_mul_12) {
+    s21_decimal val1 = { .bits = {1, 0, 0, 655360} }; // 0.0000000001
+    s21_decimal val2 = { .bits = {1, 0, 0, 655360} }; // 0.0000000001
+    s21_decimal result;
+    int status = s21_mul(val1, val2, &result);
+    ck_assert_int_eq(status, 0); 
+    ck_assert_int_eq(result.bits[0], 1); // {1, 0, 0, 1310720}
+    ck_assert_int_eq(result.bits[1], 0);
+    ck_assert_int_eq(result.bits[2], 0);
+}
+END_TEST
+
+START_TEST(test_s21_mul_13) {
+    s21_decimal val1 = { .bits = {1, 0, 0, 655360} }; // 0.0000000001
+    s21_decimal val2 = { .bits = {1, 0, 0, -2146828288} }; // -0.0000000001
+    s21_decimal result;
+    int status = s21_mul(val1, val2, &result);
+    ck_assert_int_eq(status, 0); 
+    ck_assert_int_eq(result.bits[0], 1); // {1, 0, 0, -2146172928}
+    ck_assert_int_eq(result.bits[1], 0);
+    ck_assert_int_eq(result.bits[2], 0);
+}
+END_TEST
+
+START_TEST(test_s21_mul_14) {
+    s21_decimal val1 = { .bits = {1, 0, 1, 917504} }; // 184467.44073709551617
+    s21_decimal val2 = { .bits = {1, 0, 0, -2146828288} }; // -0.0000000001
+    s21_decimal result;
+    int status = s21_mul(val1, val2, &result);
+    ck_assert_int_eq(status, 0); 
+    ck_assert_int_eq(result.bits[0], 1); // {1, 0, 1, -2145910784}
+    ck_assert_int_eq(result.bits[1], 0);
+    ck_assert_int_eq(result.bits[2], 1);
+}
+END_TEST
+
+
 //div
 START_TEST(test_s21_div_1) { 
     s21_decimal value_1 = { .bits = {15, 0, 0, 0} };
