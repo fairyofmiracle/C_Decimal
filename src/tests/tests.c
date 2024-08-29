@@ -555,6 +555,87 @@ START_TEST(test_s21_div_10) {
 }
 END_TEST
 
+START_TEST(test_s21_div_11) {
+    s21_decimal val1 = { .bits = {1, 1, 1, 655360} }; // 1844674407.8004518913
+    s21_decimal val2 = { .bits = {1, 1, 1, 655360} }; // 1844674407.8004518913
+    s21_decimal result;
+    int status = s21_div(val1, val2, &result);
+    ck_assert_int_eq(status, 0); // Ожидаем успех
+    ck_assert_int_eq(result.bits[0], 1); // Ожидаем результат {1, 0, 0, 0}
+}
+END_TEST
+
+START_TEST(test_s21_div_12) {
+    s21_decimal val1 = { .bits = {1, 1, 1, 655360} }; // 1844674407.8004518913
+    s21_decimal val2 = { .bits = {1, 1, 1, 655360} }; // 1844674407.8004518913
+    s21_decimal result;
+    int status = s21_div(val2, val1, &result);
+    ck_assert_int_eq(status, 0); // Ожидаем успех
+    ck_assert_int_eq(result.bits[0], 1); // Ожидаем результат {1, 0, 0, 0}
+}
+END_TEST
+
+START_TEST(test_s21_div_13) {
+    s21_decimal val1 = { .bits = {1, 1, 1, 655360} }; // 1844674407.8004518913
+    s21_decimal val2 = { .bits = {1, 1, 1, 983040} }; // 18446.744078004518913
+    s21_decimal result;
+    int status = s21_div(val1, val2, &result);
+    ck_assert_int_eq(status, 0); // Ожидаем успех
+    ck_assert_int_eq(result.bits[0], 100000); // Ожидаем результат {100000, 0, 0, 0}
+}
+END_TEST
+
+START_TEST(test_s21_div_14) {
+    s21_decimal val1 = { .bits = {1, 1, 1, 655360} }; // 1844674407.8004518913
+    s21_decimal val2 = { .bits = {1, 1, 1, 983040} }; // 18446.744078004518913
+    s21_decimal result;
+    int status = s21_div(val2, val1, &result);
+    ck_assert_int_eq(status, 0); // Ожидаем успех
+    ck_assert_int_eq(result.bits[0], 1); // Ожидаем результат {1, 0, 0, 327680}
+}
+END_TEST
+
+START_TEST(test_div_3) {
+    s21_decimal val1 = { .bits = {1, 1, 1, 655360} }; // 1844674407.8004518913
+    s21_decimal val2 = { .bits = {1, 10, 1, -2146500608} }; // -18446.744116659224577
+    s21_decimal result;
+    int status = s21_div(val1, val2, &result);
+    ck_assert_int_eq(status, 0); // Ожидаем успех
+    // Ожидаем результат {1019311944, 458670364, 542101085, -2145976320}
+}
+END_TEST
+
+START_TEST(test_div_3_inverse) {
+    s21_decimal val1 = { .bits = {1, 1, 1, 655360} }; // 1844674407.8004518913
+    s21_decimal val2 = { .bits = {1, 10, 1, -2146500608} }; // -18446.744116659224577
+    s21_decimal result;
+    int status = s21_div(val2, val1, &result);
+    ck_assert_int_eq(status, 0); // Ожидаем успех
+    // Ожидаем результат {260451598, 46702560, 5421, -2145648640}
+}
+END_TEST
+
+START_TEST(test_div_4) {
+    s21_decimal val1 = { .bits = {1, 1, 1, 655360} }; // 1844674407.8004518913
+    s21_decimal val2 = { .bits = {1, 10, 1, -2146500608} }; // -18446.744116659224577
+    s21_decimal result;
+    int status = s21_div(val1, val2, &result);
+    ck_assert_int_eq(status, 0); // Ожидаем успех
+    ck_assert_int_eq(result.bits[0], 1); // Ожидаем результат {1, 0, 0, -2147483648}
+}
+END_TEST
+
+START_TEST(test_div_4_inverse) {
+    s21_decimal val1 = { .bits = {1, 1, 1, 655360} }; // 1844674407.8004518913
+    s21_decimal val2 = { .bits = {1, 10, 1, -2146500608} }; // -18446.744116659224577
+    s21_decimal result;
+    int status = s21_div(val2, val1, &result);
+    ck_assert_int_eq(status, 0); // Ожидаем успех
+    ck_assert_int_eq(result.bits[0], 1); // Ожидаем результат {1, 0, 0, -2147483648}
+}
+END_TEST
+
+
 
 //is less
 
@@ -628,6 +709,11 @@ Suite *s21_add_suite(void) {
     tcase_add_test(tc_core, test_s21_mul_8);
     tcase_add_test(tc_core, test_s21_mul_9);
     tcase_add_test(tc_core, test_s21_mul_10);
+    tcase_add_test(tc_core, test_s21_mul_11);
+    tcase_add_test(tc_core, test_s21_mul_12);
+    tcase_add_test(tc_core, test_s21_mul_13);
+    tcase_add_test(tc_core, test_s21_mul_14);
+    tcase_add_test(tc_core, test_s21_mul_15);
 
     //s21_div
     tcase_add_test(tc_core, test_s21_div_1);
@@ -640,6 +726,14 @@ Suite *s21_add_suite(void) {
     tcase_add_test(tc_core, test_s21_div_8);
     tcase_add_test(tc_core, test_s21_div_9);
     tcase_add_test(tc_core, test_s21_div_10);
+    tcase_add_test(tc_core, test_s21_div_11);
+    tcase_add_test(tc_core, test_s21_div_12);
+    tcase_add_test(tc_core, test_s21_div_13);
+    tcase_add_test(tc_core, test_s21_div_14);
+    tcase_add_test(tc_core, test_s21_div_15);
+    tcase_add_test(tc_core, test_s21_div_16);
+    tcase_add_test(tc_core, test_s21_div_17);
+    tcase_add_test(tc_core, test_s21_div_18);
     
     //s21_is_less
     tcase_add_test(tc_core, test_s21_is_less_1);
