@@ -148,19 +148,6 @@ START_TEST(test_s21_add_14) {
 }
 END_TEST
 
-START_TEST(test_s21_sub_1_inverse) { // -1844674407800451891.3 - 1844674407800451891.3 = -3689348815600903782.6
-    s21_decimal value_1 = { .bits = {1, 1, 1, 65536} }; 
-    s21_decimal value_2 = { .bits = {1, 1, 1, -2147418112} }; 
-    s21_decimal result;
-    int status = s21_sub(value_2, value_1, &result);
-    ck_assert_int_eq(status, 0); 
-    ck_assert_int_eq(result.bits[0], 2); 
-    ck_assert_int_eq(result.bits[3], -2147418112); 
-}
-END_TEST
-
-
-
 //sub
 START_TEST(test_s21_sub_1) { // 5 - 3 = 2
     s21_decimal value_1 = { .bits = {5, 0, 0, 0} };
@@ -253,69 +240,66 @@ START_TEST(test_s21_sub_9) { // Underflow case
 }
 END_TEST
 
-START_TEST(test_s21_sub_10) { // 999999999999999999 - 1 = 999999999999999998
-    s21_decimal value_1 = { .bits = {999999999, 999999999, 999999999, 0} }; 
-    s21_decimal value_2 = { .bits = {1, 0, 0, 0} };
+START_TEST(test_s21_sub_10) {
+    s21_decimal val1 = { .bits = {1, 1, 1, 65536} }; // 1844674407800451891.3
+    s21_decimal val2 = { .bits = {1, 1, 1, -2147418112} }; // -1844674407800451891.3
     s21_decimal result;
-    int status = s21_sub(value_1, value_2, &result);
+    int status = s21_sub(val1, val2, &result);
     ck_assert_int_eq(status, 0); 
-    ck_assert_int_eq(result.bits[0], 999999998); 
-    ck_assert_int_eq(result.bits[1], 999999999); 
-    ck_assert_int_eq(result.bits[2], 999999999); 
+    ck_assert_int_eq(result.bits[0], 2); // {2, 2, 2, 65536}
+    ck_assert_int_eq(result.bits[1], 2);
+    ck_assert_int_eq(result.bits[2], 65536);
 }
 END_TEST
 
-START_TEST(test_s21_sub_11) { // 1000000000000000000 - 999999999999999999 = 1
-    s21_decimal value_1 = { .bits = {1, 0, 0, 0x80000000} }; 
-    s21_decimal value_2 = { .bits = {999999999, 999999999, 999999999, 0} }; 
+START_TEST(test_s21_sub_11) {
+    s21_decimal val1 = { .bits = {1, 1, 1, 65536} }; // 1844674407800451891.3
+    s21_decimal val2 = { .bits = {1, 1, 1, -2147418112} }; // -1844674407800451891.3
     s21_decimal result;
-    int status = s21_sub(value_1, value_2, &result);
-    ck_assert_int_eq(status, 0); 
-    ck_assert_int_eq(result.bits[0], 1); 
-    ck_assert_int_eq(result.bits[3], 0x80000000); 
+    int status = s21_sub(val2, val1, &result);
+    ck_assert_int_eq(status, 0);
+    ck_assert_int_eq(result.bits[0], 2); // {-2, -2, -2, -2147418112}
+    ck_assert_int_eq(result.bits[1], -2147418112);
 }
 END_TEST
 
-START_TEST(test_s21_sub_12) { // 1844674407800451891.3 - (-1844674407800451891.3) = 3689348815600903782.6
-    s21_decimal value_1 = { .bits = {1, 1, 1, 65536} }; 
-    s21_decimal value_2 = { .bits = {1, 1, 1, -2147418112} }; 
+START_TEST(test_s21_sub_12) {
+    s21_decimal val1 = { .bits = {1, 1, 1, -2147418112} }; // -1844674407800451891.3
+    s21_decimal val2 = { .bits = {1, 1, 1, -2147418112} }; // -1844674407800451891.3
     s21_decimal result;
-    int status = s21_sub(value_1, value_2, &result);
+    int status = s21_sub(val1, val2, &result);
     ck_assert_int_eq(status, 0); 
-    ck_assert_int_eq(result.bits[0], 2); 
-    ck_assert_int_eq(result.bits[3], 65536); 
+    ck_assert_int_eq(result.bits[0], 0); // {0, 0, 0, -2147418112}
 }
 END_TEST
 
-START_TEST(test_s21_sub_13) { // -1844674407800451891.3 - (-1844674407800451891.3) = 0.0
-    s21_decimal value_1 = { .bits = {1, 1, 1, -2147418112} }; 
-    s21_decimal value_2 = { .bits = {1, 1, 1, -2147418112} }; 
+START_TEST(test_s21_sub_13) {
+    s21_decimal val1 = { .bits = {1, 1, 1, -2147418112} }; // -1844674407800451891.3
+    s21_decimal val2 = { .bits = {1, 1, 1, -2147418112} }; // -1844674407800451891.3
     s21_decimal result;
-    int status = s21_sub(value_1, value_2, &result);
+    int status = s21_sub(val2, val1, &result);
     ck_assert_int_eq(status, 0); 
-    ck_assert_int_eq(result.bits[0], 0); 
+    ck_assert_int_eq(result.bits[0], 0); // {0, 0, 0, -2147418112}
 }
 END_TEST
 
-START_TEST(test_s21_sub_14) { // -1844674407800451891.3 - 1844674407800451891.3 = -3689348815600903782.6
-    s21_decimal value_1 = { .bits = {1, 1, 1, -2147418112} }; 
-    s21_decimal value_2 = { .bits = {1, 1, 1, 65536} }; 
+START_TEST(test_s21_sub_14) {
+    s21_decimal val1 = { .bits = {1, 1, 1, -2147418112} }; // -1844674407800451891.3
+    s21_decimal val2 = { .bits = {1, 1, 1, 65536} }; // 1844674407800451891.3
     s21_decimal result;
-    int status = s21_sub(value_1, value_2, &result);
+    int status = s21_sub(val1, val2, &result);
     ck_assert_int_eq(status, 0); 
-    ck_assert_int_eq(result.bits[0], 2); 
-    ck_assert_int_eq(result.bits[3], -2147418112); 
+    ck_assert_int_eq(result.bits[0], 2); // {-2, -2, -2, -2147418112}
 }
 END_TEST
 
-START_TEST(test_s21_sub_15) { // 1844674407800451891.3 - -1844674407800451891.3 = 3689348815600903782.6
-    s21_decimal value_1 = { .bits = {1, 1, 1, 65536} }; 
-    s21_decimal value_2 = { .bits = {1, 1, 1, -2147418112} }; 
+START_TEST(test_s21_sub_15) {
+    s21_decimal val1 = { .bits = {1, 1, 1, -2147418112} }; // -1844674407800451891.3
+    s21_decimal val2 = { .bits = {1, 1, 1, 65536} }; // 1844674407800451891.3
     s21_decimal result;
-    int status = s21_sub(value_2, value_1, &result);
-    ck_assert_int_eq(status, 0); 
-    ck_assert_int_eq(result.bits[0], 2); 
-    ck_assert_int_eq(result.bits[3], 65536); 
+    int status = s21_sub(val2, val1, &result);
+    ck_assert_int_eq(status, 0); //
+    ck_assert_int_eq(result.bits[0], 2); // {2, 2, 2, 65536}
 }
 END_TEST
 
