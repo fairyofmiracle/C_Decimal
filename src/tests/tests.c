@@ -875,9 +875,240 @@ END_TEST
 
 
 //from int to decimal
+START_TEST(test_s21_from_int_to_decimal_1) {
+    int src = 12345;
+    s21_decimal dst;
+    int result = s21_from_int_to_decimal(src, &dst);
+    ck_assert_int_eq(result, 0);
+    ck_assert_int_eq(dst.value[0], 12345);
+}
+END_TEST
+
+START_TEST(test_s21_from_int_to_decimal_2) {
+    int src = 0;
+    s21_decimal dst;
+    int result = s21_from_int_to_decimal(src, &dst);
+    ck_assert_int_eq(result, 0);
+    ck_assert_int_eq(dst.value[0], 0);
+}
+END_TEST
+
+START_TEST(test_s21_from_int_to_decimal_3) {
+    int src = -54321;
+    s21_decimal dst;
+    int result = s21_from_int_to_decimal(src, &dst);
+    ck_assert_int_eq(result, 0);
+    ck_assert_int_eq(dst.value[0], 54321); 
+}
+END_TEST
+
+START_TEST(test_s21_from_int_to_decimal_4) {
+    int src = INT_MAX; 
+    s21_decimal dst;
+    int result = s21_from_int_to_decimal(src, &dst);
+    ck_assert_int_eq(result, 0);
+    ck_assert_int_eq(dst.value[0], INT_MAX);
+}
+END_TEST
+
+START_TEST(test_s21_from_int_to_decimal_5) {
+    int src = INT_MIN; 
+    s21_decimal dst;
+    int result = s21_from_int_to_decimal(src, &dst);
+    ck_assert_int_eq(result, 0);
+    ck_assert_int_eq(dst.value[0], INT_MIN);
+}
+END_TEST
+
 //from float to decimal
+START_TEST(test_s21_from_float_to_decimal_1) {
+    float src = 123.45f;
+    s21_decimal dst;
+    int result = s21_from_float_to_decimal(src, &dst);
+    ck_assert_int_eq(result, 0);
+    ck_assert_int_eq(dst.value[0], 12345); 
+    ck_assert_int_eq(dst.value[1], 0);
+    ck_assert_int_eq(dst.value[2], 0);
+}
+END_TEST
+
+START_TEST(test_s21_from_float_to_decimal_2) {
+    float src = 0.0f;
+    s21_decimal dst;
+    int result = s21_from_float_to_decimal(src, &dst);
+    ck_assert_int_eq(result, 0);
+    ck_assert_int_eq(dst.value[0], 0);
+    ck_assert_int_eq(dst.value[1], 0);
+    ck_assert_int_eq(dst.value[2], 0);
+}
+END_TEST
+
+START_TEST(test_s21_from_float_to_decimal_3) {
+    float src = -543.21f;
+    s21_decimal dst;
+    int result = s21_from_float_to_decimal(src, &dst);
+    ck_assert_int_eq(result, 0);
+    ck_assert_int_eq(dst.value[0], 54321); 
+    ck_assert_int_eq(dst.value[1], 0);
+    ck_assert_int_eq(dst.value[2], 0);
+}
+END_TEST
+
+START_TEST(test_s21_from_float_to_decimal_4) {
+    float src = 1e10f; 
+    s21_decimal dst;
+    int result = s21_from_float_to_decimal(src, &dst);
+    ck_assert_int_eq(result, 0);
+    ck_assert_int_eq(dst.value[0], 10000000000);
+    ck_assert_int_eq(dst.value[1], 0);
+    ck_assert_int_eq(dst.value[2], 0);
+}
+END_TEST
+
+START_TEST(test_s21_from_float_to_decimal_5) {
+    float src = 0.0001f;
+    s21_decimal dst;
+    int result = s21_from_float_to_decimal(src, &dst);
+    ck_assert_int_eq(result, 0);
+    ck_assert_int_eq(dst.value[0], 1); 
+    ck_assert_int_eq(dst.value[1], 0);
+    ck_assert_int_eq(dst.value[2], 0);
+}
+END_TEST
+
 //from decimal to int
+START_TEST(test_s21_from_decimal_to_int_1) {
+    s21_decimal src;
+    int dst;
+    src.value[0] = 12345;
+    src.value[1] = 0;
+    src.value[2] = 0;
+    src.scale = 0; 
+    int result = s21_from_decimal_to_int(src, &dst);
+    ck_assert_int_eq(result, 0);
+    ck_assert_int_eq(dst, 12345);
+}
+END_TEST
+
+START_TEST(test_s21_from_decimal_to_int_2) {
+    s21_decimal src;
+    int dst;
+    src.value[0] = 0;
+    src.value[1] = 0;
+    src.value[2] = 0;
+    src.scale = 0; 
+    int result = s21_from_decimal_to_int(src, &dst);
+    ck_assert_int_eq(result, 0);
+    ck_assert_int_eq(dst, 0);
+}
+END_TEST
+
+START_TEST(test_s21_from_decimal_to_int_3) {
+    s21_decimal src;
+    int dst;
+    src.value[0] = 54321;
+    src.value[1] = 0;
+    src.value[2] = 0;
+    src.scale = 0; 
+    src.sign = 1; 
+    int result = s21_from_decimal_to_int(src, &dst);
+    ck_assert_int_eq(result, 0);
+    ck_assert_int_eq(dst, -54321);
+}
+END_TEST
+
+START_TEST(test_s21_from_decimal_to_int_4) {
+    s21_decimal src;
+    int dst;
+    src.value[0] = INT_MAX + 1; 
+    src.value[1] = 0;
+    src.value[2] = 0;
+    src.scale = 0; 
+    int result = s21_from_decimal_to_int(src, &dst);
+    ck_assert_int_eq(result, 1); 
+}
+END_TEST
+
+START_TEST(test_s21_from_decimal_to_int_5) {
+    s21_decimal src;
+    int dst;
+    src.value[0] = (unsigned int)(INT_MIN); 
+    src.value[1] = 0;
+    src.value[2] = 0;
+    src.scale = 0; 
+    src.sign = 1; 
+    int result = s21_from_decimal_to_int(src, &dst);
+    ck_assert_int_eq(result, 0);
+    ck_assert_int_eq(dst, INT_MIN);
+}
+END_TEST
+
 //from decimal to float
+START_TEST(test_s21_from_decimal_to_float_1) {
+    s21_decimal src;
+    float dst;
+    src.value[0] = 12345;
+    src.value[1] = 0;
+    src.value[2] = 0;
+    src.scale = 0; 
+    int result = s21_from_decimal_to_float(src, &dst);
+    ck_assert_int_eq(result, 0);
+    ck_assert_float_eq(dst, 12345.0f);
+}
+END_TEST
+
+START_TEST(test_s21_from_decimal_to_float_2) {
+    s21_decimal src;
+    float dst;
+    src.value[0] = 0;
+    src.value[1] = 0;
+    src.value[2] = 0;
+    src.scale = 0; 
+    int result = s21_from_decimal_to_float(src, &dst);
+    ck_assert_int_eq(result, 0);
+    ck_assert_float_eq(dst, 0.0f);
+}
+END_TEST
+
+START_TEST(test_s21_from_decimal_to_float_3) {
+    s21_decimal src;
+    float dst;
+    src.value[0] = 54321;
+    src.value[1] = 0;
+    src.value[2] = 0;
+    src.scale = 0; 
+    src.sign = 1; 
+    int result = s21_from_decimal_to_float(src, &dst);
+    ck_assert_int_eq(result, 0);
+    ck_assert_float_eq(dst, -54321.0f);
+}
+END_TEST
+
+START_TEST(test_s21_from_decimal_to_float_4) {
+    s21_decimal src;
+    float dst;
+    src.value[0] = 1e10; 
+    src.value[1] = 0;
+    src.value[2] = 0;
+    src.scale = 0; 
+    int result = s21_from_decimal_to_float(src, &dst);
+    ck_assert_int_eq(result, 0);
+    ck_assert_float_eq(dst, 1e10);
+}
+END_TEST
+
+START_TEST(test_s21_from_decimal_to_float_5) {
+    s21_decimal src;
+    float dst;
+    src.value[0] = 1;
+    src.value[1] = 0;
+    src.value[2] = 0;
+    src.scale = 4; 
+    int result = s21_from_decimal_to_float(src, &dst);
+    ck_assert_int_eq(result, 0);
+    ck_assert_float_eq(dst, 0.0001f);
+}
+END_TEST
 
 //floor
 // START_TEST(test_S21_floor_1) {
@@ -1131,35 +1362,35 @@ Suite *s21_add_suite(void) {
 
 
     //s21_from_int_to_decimal
-    //tcase_add_test(tc_core, test_s21_from_int_to_decimal_1);
-    //tcase_add_test(tc_core, test_s21_from_int_to_decimal_2);
-    //tcase_add_test(tc_core, test_s21_from_int_to_decimal_3);
-    //tcase_add_test(tc_core, test_s21_from_int_to_decimal_4);
-    //tcase_add_test(tc_core, test_s21_from_int_to_decimal_5);
+    tcase_add_test(tc_core, test_s21_from_int_to_decimal_1);
+    tcase_add_test(tc_core, test_s21_from_int_to_decimal_2);
+    tcase_add_test(tc_core, test_s21_from_int_to_decimal_3);
+    tcase_add_test(tc_core, test_s21_from_int_to_decimal_4);
+    tcase_add_test(tc_core, test_s21_from_int_to_decimal_5);
 
 
     //s21_from_float_to_decimal
-    //tcase_add_test(tc_core, test_s21_from_float_to_decimal_1);
-    //tcase_add_test(tc_core, test_s21_from_float_to_decimal_2);
-    //tcase_add_test(tc_core, test_s21_from_float_to_decimal_3);
-    //tcase_add_test(tc_core, test_s21_from_float_to_decimal_4);
-    //tcase_add_test(tc_core, test_s21_from_float_to_decimal_5);
+    tcase_add_test(tc_core, test_s21_from_float_to_decimal_1);
+    tcase_add_test(tc_core, test_s21_from_float_to_decimal_2);
+    tcase_add_test(tc_core, test_s21_from_float_to_decimal_3);
+    tcase_add_test(tc_core, test_s21_from_float_to_decimal_4);
+    tcase_add_test(tc_core, test_s21_from_float_to_decimal_5);
 
 
     //s21_from_decimal_to_int
-    //tcase_add_test(tc_core, test_s21_from_decimal_to_int_1);
-    //tcase_add_test(tc_core, test_s21_from_decimal_to_int_2);
-    //tcase_add_test(tc_core, test_s21_from_decimal_to_int_3);
-    //tcase_add_test(tc_core, test_s21_from_decimal_to_int_4);
-    //tcase_add_test(tc_core, test_s21_from_decimal_to_int_5);
+    tcase_add_test(tc_core, test_s21_from_decimal_to_int_1);
+    tcase_add_test(tc_core, test_s21_from_decimal_to_int_2);
+    tcase_add_test(tc_core, test_s21_from_decimal_to_int_3);
+    tcase_add_test(tc_core, test_s21_from_decimal_to_int_4);
+    tcase_add_test(tc_core, test_s21_from_decimal_to_int_5);
 
 
     //s21_from_decimal_to_float
-    //tcase_add_test(tc_core, test_s21_from_decimal_to_float_1);
-    //tcase_add_test(tc_core, test_s21_from_decimal_to_float_2);
-    //tcase_add_test(tc_core, test_s21_from_decimal_to_float_3);
-    //tcase_add_test(tc_core, test_s21_from_decimal_to_float_4);
-    //tcase_add_test(tc_core, test_s21_from_decimal_to_float_5);
+    tcase_add_test(tc_core, test_s21_from_decimal_to_float_1);
+    tcase_add_test(tc_core, test_s21_from_decimal_to_float_2);
+    tcase_add_test(tc_core, test_s21_from_decimal_to_float_3);
+    tcase_add_test(tc_core, test_s21_from_decimal_to_float_4);
+    tcase_add_test(tc_core, test_s21_from_decimal_to_float_5);
  
 
     //s21_floor
