@@ -76,9 +76,9 @@ int s21_sub(s21_decimal dec1, s21_decimal dec2, s21_decimal *result) {
 }
 
 int s21_mul(s21_decimal dec1, s21_decimal dec2, s21_decimal *result) {
-    s21_mul_simple(dec1, dec2, result);
+    int is_overfull = s21_mul_simple(dec1, dec2, result);
 
-    return OK;
+    return is_overfull;
 }
 
 int s21_div(s21_decimal dec1, s21_decimal dec2, s21_decimal *result) {
@@ -91,12 +91,12 @@ int s21_div(s21_decimal dec1, s21_decimal dec2, s21_decimal *result) {
     return OK;
 }
 
-int s21_mod(s21_decimal dec1, s21_decimal dec2, s21_decimal *result) {
-    s21_decimal nul = {0};
-    if (s21_is_equal(dec2, nul)) {
-        return ARITHMETHIC_ZERO_DIV;
-    }
-    *result = s21_div_simple(dec1, dec2, NULL);
+// int s21_mod(s21_decimal dec1, s21_decimal dec2, s21_decimal *result) {
+//     s21_decimal nul = {0};
+//     if (s21_is_equal(dec2, nul)) {
+//         return ARITHMETHIC_ZERO_DIV;
+//     }
+//     *result = s21_div_simple(dec1, dec2, NULL);
 
-    return OK;
-}
+//     return OK;
+// }
