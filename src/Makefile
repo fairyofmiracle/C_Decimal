@@ -8,7 +8,7 @@ OBJ = $(SRC:.c=.o)
 OBJ_COV = $(SRC:.c=.gcov.o)
 TEST_SRC = tests/tests.c
 TEST_OBJ = $(TEST_SRC:.c=.o)
-TEST_OBJ_COV = $(TEST_SRC:.c=.gcov.o)  
+TEST_OBJ_COV = $(TEST_SRC:.c=.gcov.o)
 TARGET = s21_decimal.a
 TARGET_COV = s21_decimal_cov.a
 TEST_BIN = tests/tests
@@ -30,16 +30,21 @@ $(TARGET_COV): $(OBJ_COV)
 %.gcov.o: %.c
 	$(CC) $(CFLAGS) $(GCOV_FLAGS) -c $< -o $@
 
-test: $(TARGET_COV) $(TEST_OBJ_COV)  
+test: $(TARGET_COV) $(TEST_OBJ_COV)
 	$(CC) $(CFLAGS) $(GCOV_FLAGS) -o $(TEST_BIN) $(TEST_OBJ_COV) $(TARGET_COV) $(CHECK_LIBS)
 	./$(TEST_BIN)
+	rm -f $(TEST_BIN) $(TEST_OBJ_COV) $(TARGET_COV) *.gcda *.gcno *.gcov.o *.gcov.gcno
+	rm -f */*.gcov.o */*.gcov.gcno
 
-gcov_report: $(TARGET_COV) $(TEST_OBJ_COV) 
+gcov_report: $(TARGET_COV) $(TEST_OBJ_COV)
 	$(CC) $(CFLAGS) $(GCOV_FLAGS) -o $(TEST_BIN) $(TEST_OBJ_COV) $(TARGET_COV) $(CHECK_LIBS)
 	./$(TEST_BIN)
 	mkdir -p $(GCOV_REPORT_DIR)
 	lcov -t "s21_decimal" -o $(GCOV_REPORT_DIR)/coverage.info -c -d .
 	genhtml -o $(GCOV_REPORT_DIR) $(GCOV_REPORT_DIR)/coverage.info
+	rm -f $(TEST_BIN) $(TEST_OBJ_COV) $(TARGET_COV) *.gcda *.gcno *.gcov.o *.gcov.gcno
+	rm -f */*.gcov.o */*.gcov.gcno
+
 
 clean:
 	rm -f $(OBJ) $(TEST_OBJ) $(TARGET) $(TARGET_COV) $(TEST_BIN)

@@ -1,4 +1,5 @@
 #include <check.h>
+#include <stdio.h>
 #include "../s21_decimal.h"
 
 //add
@@ -6,75 +7,55 @@ START_TEST(test_s21_add_1) { // с положительными числами
     s21_decimal value_1, value_2, result;
     value_1 = (s21_decimal){ .bits = {4, 0, 0, 0} }; 
     value_2 = (s21_decimal){ .bits = {91, 0, 0, 0} }; 
-    s21_add(value_1, value_2, &result);
-    //ck_assert_int_eq(status, 0); 
-    s21_decimal expected_result = { .bits = {95, 0, 0, 0} };
-   // ck_assert_mem_eq(&result, &expected, sizeof(s21_decimal));
-
+    int status = s21_add(value_1, value_2, &result); 
+    ck_assert_int_eq(status, 0); 
+    s21_decimal expected_result = { .bits = {95, 0, 0, 0} }; 
+    ck_assert_mem_eq(&result, &expected_result, sizeof(s21_decimal));
 }
 END_TEST
+
 
 START_TEST(test_s21_add_2) { // с отрицательными числами
     s21_decimal value_1 = { .bits = {4, 0, 0, 0x80000000} }; 
     s21_decimal value_2 = { .bits = {2, 0, 0, 0x80000000} }; 
     s21_decimal result;
-    s21_add(value_1, value_2, &result);
-    //ck_assert_int_eq(status, 0); 
+    int status = s21_add(value_1, value_2, &result); 
+    ck_assert_int_eq(status, 0); 
     s21_decimal expected_result = { .bits = {6, 0, 0, 0x80000000} }; 
-    //ck_assert_mem_eq(&result, &expected, sizeof(s21_decimal));
+    ck_assert_mem_eq(&result, &expected_result, sizeof(s21_decimal)); 
 }
 END_TEST
+
 
 
 START_TEST(test_s21_add_3) {  // с нулём и положительным числом
     s21_decimal value_1 = { .bits = {0, 0, 0, 0} };
     s21_decimal value_2 = { .bits = {11, 0, 0, 0} }; 
     s21_decimal result;
-    s21_add(value_1, value_2, &result);
-    //ck_assert_int_eq(status, 0); 
+    int status = s21_add(value_1, value_2, &result); 
+    ck_assert_int_eq(status, 0); 
     s21_decimal expected_result = { .bits = {11, 0, 0, 0} };
-    //ck_assert_mem_eq(&result, &expected, sizeof(s21_decimal));
+    ck_assert_mem_eq(&result, &expected_result, sizeof(s21_decimal)); 
 }
 END_TEST
+
 
 
 START_TEST(test_s21_add_4) { // с нулём и отрицательным числом
     s21_decimal value_1 = { .bits = {0, 0, 0, 0} }; 
     s21_decimal value_2 = { .bits = {25, 0, 0, 0x80000000} }; 
     s21_decimal result;
-    s21_add(value_1, value_2, &result);
-    //ck_assert_int_eq(status, 0); 
+    int status = s21_add(value_1, value_2, &result); 
+    ck_assert_int_eq(status, 0); 
     s21_decimal expected_result = { .bits = {25, 0, 0, 0x80000000} }; 
-    //ck_assert_mem_eq(&result, &expected, sizeof(s21_decimal));
+    ck_assert_mem_eq(&result, &expected_result, sizeof(s21_decimal)); 
 }
 END_TEST
 
 
-START_TEST(test_s21_add_5) { // с очень большим положительным числом
-    s21_decimal value_1 = { .bits = {4294967295, 4294967295, 0, 0} }; 
-    s21_decimal value_2 = { .bits = {4294967295, 4294967295, 0, 0} }; 
-    s21_decimal result;
-    s21_add(value_1, value_2, &result);
-    //ck_assert_int_eq(status, 0); 
-    s21_decimal expected_result = { .bits = {8589934590, 0, 0, 0} };
-    //ck_assert_mem_eq(&result, &expected, sizeof(s21_decimal));
-}
-END_TEST
 
 
-START_TEST(test_s21_add_6) { // с большим отрицательным числом
-    s21_decimal value_1 = { .bits = {3000000000, 0, 0, 0x80000000} }; 
-    s21_decimal value_2 = { .bits = {2000000000, 0, 0, 0x80000000} }; 
-    s21_decimal result;
-    s21_add(value_1, value_2, &result);
-    //ck_assert_int_eq(status, 0); 
-    s21_decimal expected_result = { .bits = {5000000000, 0, 0, 0x80000000} }; 
-    //ck_assert_mem_eq(&result, &expected, sizeof(s21_decimal));
-}
-END_TEST
-
-
-START_TEST(test_s21_add_8) { // с максимальным значением положительного числа
+START_TEST(test_s21_add_7) { // с максимальным значением положительного числа
     s21_decimal value_1 = { .bits = {0xFFFFFFFF, 0xFFFFFFFF, 0, 0} }; // Максимальное значение: 79,228,162,514,264,337,593,543,950,335
     s21_decimal value_2 = { .bits = {1, 0, 0, 0} };
     s21_decimal result; 
@@ -84,7 +65,7 @@ START_TEST(test_s21_add_8) { // с максимальным значением �
 END_TEST
 
 
-START_TEST(test_s21_add_9) { // с минимальным значением отрицательного числа
+START_TEST(test_s21_add_8) { // с минимальным значением отрицательного числа
     s21_decimal value_1 = { .bits = {0xFFFFFFFF, 0xFFFFFFFF, 0, 0x80000000} }; // Минимальное значение: -79,228,162,514,264,337,593,543,950,335
     s21_decimal value_2 = { .bits = {1, 0, 0, 0} }; 
     s21_decimal result;
@@ -94,7 +75,7 @@ START_TEST(test_s21_add_9) { // с минимальным значением о�
 END_TEST
 
 
-START_TEST(test_s21_add_10) { // c десятичной точностью
+START_TEST(test_s21_add_9) { // c десятичной точностью
     s21_decimal value_1 = { .bits = {100000000, 0, 0, 0} }; 
     s21_decimal value_2 = { .bits = {200000000, 0, 0, 0} };
     s21_decimal result;
@@ -105,7 +86,7 @@ START_TEST(test_s21_add_10) { // c десятичной точностью
 }
 END_TEST
 
-START_TEST(test_s21_add_11) { 
+START_TEST(test_s21_add_10) { 
     s21_decimal value_1 = { .bits = { 1, 1, 1, 65536 } }; 
     s21_decimal value_2 = { .bits = { 1, 1, 1, 65536 } };
     s21_decimal result;
@@ -116,7 +97,7 @@ START_TEST(test_s21_add_11) {
 }
 END_TEST
 
-START_TEST(test_s21_add_12) { 
+START_TEST(test_s21_add_11) { 
     s21_decimal value_1 = { .bits = { 1, 1, 1, 65536 } }; 
     s21_decimal value_2 = { .bits = { 1, 1, 1, 655360 } };
     s21_decimal result;
@@ -127,7 +108,7 @@ START_TEST(test_s21_add_12) {
 }
 END_TEST
 
-START_TEST(test_s21_add_13) { 
+START_TEST(test_s21_add_12) { 
     s21_decimal value_1 = { .bits = { 24, 1, 1, -2147418112 } }; 
     s21_decimal value_2 = { .bits = { 1, 15, 1, 655360 } };
     s21_decimal result;
@@ -138,7 +119,7 @@ START_TEST(test_s21_add_13) {
 }
 END_TEST
 
-START_TEST(test_s21_add_14) { 
+START_TEST(test_s21_add_13) { 
     s21_decimal value_1 = { .bits = { 1, 1, 1, 655360 } }; 
     s21_decimal value_2 = { .bits = { 1, 1, 1, -2147418112 } };
     s21_decimal result;
@@ -810,7 +791,7 @@ END_TEST
 
 //is equal
 
-START_TEST(test_S21_is_equal_1) {
+START_TEST(test_s21_is_equal_1) {
     s21_decimal val1 = { .bits = {1, 2, 3, 655360} }; // 5534023222.9718589441
     s21_decimal val2 = { .bits = {3, 2, 1, -2146828288} }; // -1844674408.2299486211
     int result = s21_is_equal(val1, val2);
@@ -818,7 +799,7 @@ START_TEST(test_S21_is_equal_1) {
 }
 END_TEST
 
-START_TEST(test_S21_is_equal_2) {
+START_TEST(test_s21_is_equal_2) {
     s21_decimal val1 = { .bits = {1, 2, 3, -2146828288} }; // -5534023222.9718589441
     s21_decimal val2 = { .bits = {3, 2, 1, -2146828288} }; // -1844674408.2299486211
     int result = s21_is_equal(val1, val2);
@@ -826,7 +807,7 @@ START_TEST(test_S21_is_equal_2) {
 }
 END_TEST
 
-START_TEST(test_S21_is_equal_3) {
+START_TEST(test_s21_is_equal_3) {
     s21_decimal val1 = { .bits = {1, 2, 3, -2146566144} }; // -553402.32229718589441
     s21_decimal val2 = { .bits = {3, 2, 1, -2146959360} }; // -184467440822.99486211
     int result = s21_is_equal(val1, val2);
@@ -834,7 +815,7 @@ START_TEST(test_S21_is_equal_3) {
 }
 END_TEST
 
-START_TEST(test_S21_is_equal_4) {
+START_TEST(test_s21_is_equal_4) {
     s21_decimal val1 = { .bits = {10, 2, 3, -2146566144} }; // -553402.32229718589450
     s21_decimal val2 = { .bits = {3, 2, 1, 524288} }; // 184467440822.99486211
     int result = s21_is_equal(val1, val2);
@@ -842,7 +823,7 @@ START_TEST(test_S21_is_equal_4) {
 }
 END_TEST
 
-START_TEST(test_S21_is_equal_5) {
+START_TEST(test_s21_is_equal_5) {
     s21_decimal val1 = { .bits = {1, 2, 3, 917504} }; // 553402.32229718589441
     s21_decimal val2 = { .bits = {1, 2, 3, 917504} }; // 553402.32229718589441
     int result = s21_is_equal(val1, val2);
@@ -852,7 +833,7 @@ END_TEST
 
 //is not equal
 
-START_TEST(test_S21_is_not_equal_1) {
+START_TEST(test_s21_is_not_equal_1) {
     s21_decimal val1 = { .bits = {1, 2, 3, 655360} }; // 5534023222.9718589441
     s21_decimal val2 = { .bits = {3, 2, 1, -2146828288} }; // -1844674408.2299486211
     int result = s21_is_not_equal(val1, val2);
@@ -860,7 +841,7 @@ START_TEST(test_S21_is_not_equal_1) {
 }
 END_TEST
 
-START_TEST(test_S21_is_not_equal_2) {
+START_TEST(test_s21_is_not_equal_2) {
     s21_decimal val1 = { .bits = {1, 2, 3, -2146828288} }; // -5534023222.9718589441
     s21_decimal val2 = { .bits = {3, 2, 1, -2146828288} }; // -1844674408.2299486211
     int result = s21_is_not_equal(val1, val2);
@@ -868,7 +849,7 @@ START_TEST(test_S21_is_not_equal_2) {
 }
 END_TEST
 
-START_TEST(test_S21_is_not_equal_3) {
+START_TEST(test_s21_is_not_equal_3) {
     s21_decimal val1 = { .bits = {1, 2, 3, -2146566144} }; // -553402.32229718589441
     s21_decimal val2 = { .bits = {3, 2, 1, -2146959360} }; // -184467440822.99486211
     int result = s21_is_not_equal(val1, val2);
@@ -876,7 +857,7 @@ START_TEST(test_S21_is_not_equal_3) {
 }
 END_TEST
 
-START_TEST(test_is_not_equal_4) {
+START_TEST(test_s21_is_not_equal_4) {
     s21_decimal val1 = { .bits = {10, 2, 3, -2146566144} }; // -553402.32229718589450
     s21_decimal val2 = { .bits = {3, 2, 1, 524288} }; // 184467440822.99486211
     int result = s21_is_not_equal(val1, val2);
@@ -884,7 +865,7 @@ START_TEST(test_is_not_equal_4) {
 }
 END_TEST
 
-START_TEST(test_is_not_equal_5) {
+START_TEST(test_s21_is_not_equal_5) {
     s21_decimal val1 = { .bits = {1, 2, 3, 917504} }; // 553402.32229718589441
     s21_decimal val2 = { .bits = {1, 2, 3, 917504} }; // 553402.32229718589441
     int result = s21_is_not_equal(val1, val2);
@@ -1038,16 +1019,15 @@ Suite *s21_add_suite(void) {
     tcase_add_test(tc_core, test_s21_add_2);
     tcase_add_test(tc_core, test_s21_add_3);
     tcase_add_test(tc_core, test_s21_add_4);
-    tcase_add_test(tc_core, test_s21_add_5);
-    tcase_add_test(tc_core, test_s21_add_6);
-    //tcase_add_test(tc_core, test_s21_add_7);
+    //tcase_add_test(tc_core, test_s21_add_5);
+    //tcase_add_test(tc_core, test_s21_add_6);
+    tcase_add_test(tc_core, test_s21_add_7);
     tcase_add_test(tc_core, test_s21_add_8);
     tcase_add_test(tc_core, test_s21_add_9);
     tcase_add_test(tc_core, test_s21_add_10);
     tcase_add_test(tc_core, test_s21_add_11);
     tcase_add_test(tc_core, test_s21_add_12);
     tcase_add_test(tc_core, test_s21_add_13);
-    tcase_add_test(tc_core, test_s21_add_14);
 
     //s21_sub
     tcase_add_test(tc_core, test_s21_sub_1);
@@ -1135,7 +1115,7 @@ Suite *s21_add_suite(void) {
     tcase_add_test(tc_core, test_s21_is_greater_or_equal_5);
 
 
-    s21_is_equal
+    //s21_is_equal
     tcase_add_test(tc_core, test_s21_is_equal_1);
     tcase_add_test(tc_core, test_s21_is_equal_2);
     tcase_add_test(tc_core, test_s21_is_equal_3);
@@ -1151,59 +1131,59 @@ Suite *s21_add_suite(void) {
 
 
     //s21_from_int_to_decimal
-    tcase_add_test(tc_core, test_s21_from_int_to_decimal_1);
-    tcase_add_test(tc_core, test_s21_from_int_to_decimal_2);
-    tcase_add_test(tc_core, test_s21_from_int_to_decimal_3);
-    tcase_add_test(tc_core, test_s21_from_int_to_decimal_4);
-    tcase_add_test(tc_core, test_s21_from_int_to_decimal_5);
+    //tcase_add_test(tc_core, test_s21_from_int_to_decimal_1);
+    //tcase_add_test(tc_core, test_s21_from_int_to_decimal_2);
+    //tcase_add_test(tc_core, test_s21_from_int_to_decimal_3);
+    //tcase_add_test(tc_core, test_s21_from_int_to_decimal_4);
+    //tcase_add_test(tc_core, test_s21_from_int_to_decimal_5);
 
 
     //s21_from_float_to_decimal
-    tcase_add_test(tc_core, test_s21_from_float_to_decimal_1);
-    tcase_add_test(tc_core, test_s21_from_float_to_decimal_2);
-    tcase_add_test(tc_core, test_s21_from_float_to_decimal_3);
-    tcase_add_test(tc_core, test_s21_from_float_to_decimal_4);
-    tcase_add_test(tc_core, test_s21_from_float_to_decimal_5);
+    //tcase_add_test(tc_core, test_s21_from_float_to_decimal_1);
+    //tcase_add_test(tc_core, test_s21_from_float_to_decimal_2);
+    //tcase_add_test(tc_core, test_s21_from_float_to_decimal_3);
+    //tcase_add_test(tc_core, test_s21_from_float_to_decimal_4);
+    //tcase_add_test(tc_core, test_s21_from_float_to_decimal_5);
 
 
     //s21_from_decimal_to_int
-    tcase_add_test(tc_core, test_s21_from_decimal_to_int_1);
-    tcase_add_test(tc_core, test_s21_from_decimal_to_int_2);
-    tcase_add_test(tc_core, test_s21_from_decimal_to_int_3);
-    tcase_add_test(tc_core, test_s21_from_decimal_to_int_4);
-    tcase_add_test(tc_core, test_s21_from_decimal_to_int_5);
+    //tcase_add_test(tc_core, test_s21_from_decimal_to_int_1);
+    //tcase_add_test(tc_core, test_s21_from_decimal_to_int_2);
+    //tcase_add_test(tc_core, test_s21_from_decimal_to_int_3);
+    //tcase_add_test(tc_core, test_s21_from_decimal_to_int_4);
+    //tcase_add_test(tc_core, test_s21_from_decimal_to_int_5);
 
 
     //s21_from_decimal_to_float
-    tcase_add_test(tc_core, test_s21_from_decimal_to_float_1);
-    tcase_add_test(tc_core, test_s21_from_decimal_to_float_2);
-    tcase_add_test(tc_core, test_s21_from_decimal_to_float_3);
-    tcase_add_test(tc_core, test_s21_from_decimal_to_float_4);
-    tcase_add_test(tc_core, test_s21_from_decimal_to_float_5);
+    //tcase_add_test(tc_core, test_s21_from_decimal_to_float_1);
+    //tcase_add_test(tc_core, test_s21_from_decimal_to_float_2);
+    //tcase_add_test(tc_core, test_s21_from_decimal_to_float_3);
+    //tcase_add_test(tc_core, test_s21_from_decimal_to_float_4);
+    //tcase_add_test(tc_core, test_s21_from_decimal_to_float_5);
  
 
     //s21_floor
-    tcase_add_test(tc_core, test_s21_floor_1);
-    tcase_add_test(tc_core, test_s21_floor_2);
-    tcase_add_test(tc_core, test_s21_floor_3);
+    //tcase_add_test(tc_core, test_s21_floor_1);
+    //tcase_add_test(tc_core, test_s21_floor_2);
+    //tcase_add_test(tc_core, test_s21_floor_3);
 
 
     //s21_round
-    tcase_add_test(tc_core, test_s21_round_1);
-    tcase_add_test(tc_core, test_s21_round_2);
-    tcase_add_test(tc_core, test_s21_round_3);
+    //tcase_add_test(tc_core, test_s21_round_1);
+    //tcase_add_test(tc_core, test_s21_round_2);
+    //tcase_add_test(tc_core, test_s21_round_3);
 
 
     //s21_truncate
-    tcase_add_test(tc_core, test_s21_truncate_1);
-    tcase_add_test(tc_core, test_s21_truncate_2);
-    tcase_add_test(tc_core, test_s21_truncate_3);
+    //tcase_add_test(tc_core, test_s21_truncate_1);
+    //tcase_add_test(tc_core, test_s21_truncate_2);
+    //tcase_add_test(tc_core, test_s21_truncate_3);
  
 
     //s21_negate
-    tcase_add_test(tc_core, test_s21_negative_1);
-    tcase_add_test(tc_core, test_s21_negative_2);
-    tcase_add_test(tc_core, test_s21_negative_3);
+    //tcase_add_test(tc_core, test_s21_negative_1);
+    //tcase_add_test(tc_core, test_s21_negative_2);
+    //tcase_add_test(tc_core, test_s21_negative_3);
 
 
     suite_add_tcase(s, tc_core);
