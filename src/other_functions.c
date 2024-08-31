@@ -1,35 +1,60 @@
 #include "s21_decimal.h"
 
-int s21_negate(s21_decimal value, s21_decimal *result) {
-  s21_set_sign(&value, !s21_get_sign(&value));
-  *result = value;
-  return 0;
-}
-
-int s21_truncate(s21_decimal value, s21_decimal *result) {
-  int s = s21_get_sign(&value);
-  s21_m_div(value, s21_m_pow(s21_ten(), s21_get_power(&value)), result);
-  s21_set_sign(result, s);
-  return 0;
-}
-
 int s21_floor(s21_decimal value, s21_decimal *result) {
-  int pow = s21_get_power(&value);
-  int s = s21_get_sign(&value);
-  value = s21_m_div(value, s21_m_pow(s21_ten(), pow), result);
-  if (s && !s21_is_zero(&value)) s21_m_add(*result, s21_one(), result);
-  s21_set_sign(result, s);
-  return 0;
+    s21_decimal base = {0}, zero = {0}, one = {0};
+    s21_from_int_to_decimal(10, &base);
+    s21_from_int_to_decimal(0, &zero);
+    s21_from_int_to_decimal(1, &one);
+    int sign = get_sign(value);
+    s21_truncate(value, result);
+
+    if (sign == 1 && !s21_is_equal(value, *result)) {
+        s21_add_simple(*result, one, result);
+    }
+    set_sign(result, sign);
+    return OK;
 }
 
 int s21_round(s21_decimal value, s21_decimal *result) {
-  *result = value;
-  int pow = s21_get_power(result);
-  if (pow) {
-    s21_decimal rem = s21_m_div(*result, s21_m_pow(s21_ten(), pow), result);
-    s21_m_div(rem, s21_m_pow(s21_ten(), pow - 1), &rem);
-    if (rem.bits[0] >= 5) s21_m_add(*result, s21_one(), result);
-    s21_set_sign(result, s21_get_sign(&value));
-  }
-  return 0;
+    int sign = get_sign(value);
+    s21_decimal base = {0}, mul = {0}, one = {0};
+    s21_decimal copy = value;
+    s21_truncate(value, result);
+    s21_from_int_to_decimal(10, &base);
+    s21_from_int_to_decimal(1, &one);
+    int scale = get_scale(value);
+
+    if (scale != 0)
+        scale--;
+    while (scale != 0) {
+        s21_div(value, base, &value);
+        scale--;
+    }
+    mul = s21_div_simple(value, base, &value);
+    if (mul.bits[0] >= 5 && !s21_is_equal(copy, *result)) {
+        s21_add_simple(*result, one, result);
+    }
+    set_sign(result, sign);
+    return OK;
+}
+
+int s21_truncate(s21_decimal value, s21_decimal *result) {
+    int sign = get_sign(value);
+    int scale = get_scale(value);
+    s21_decimal base = {0};
+    *result = value;
+    s21_from_int_to_decimal(10, &base);
+
+    while (scale != 0) {
+        s21_div_simple(*result, base, result);
+        scale--;
+    }
+    set_sign(result, sign);
+    return OK;
+}
+
+int s21_negate(s21_decimal value, s21_decimal *result) {
+    *result = value;
+    set_sign(result, !get_sign(value));
+    return OK;
 }

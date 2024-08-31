@@ -1,87 +1,112 @@
 #include "s21_decimal.h"
 
 int s21_from_int_to_decimal(int src, s21_decimal *dst) {
-  *dst = s21_zero();
-  if (src < 0) {
-    s21_set_sign(dst, 1);
-    dst->bits[0] = -src;
-  } else {
-    dst->bits[0] = src;
-  }
-  return 0;
+    initial_num(dst);
+    dst->bits[0] = (src >= 0) ? src : -src;
+    set_sign(dst, src < 0);
+    return OK;
 }
 
-int s21_from_decimal_to_int(s21_decimal src, int *dst) {
-  int s = s21_get_sign(&src);
-  s21_m_div(src, s21_m_pow(s21_ten(), s21_get_power(&src)), &src);
-  unsigned int res = src.bits[0];
-  int out;
-  *dst = 0;
-  if (src.bits[1] || src.bits[2] || (!s && res > 0x7FFFFFFF) ||
-      (s && res > 0x80000000)) {
-    out = 1;
-  } else {
-    out = 0;
-    *dst = src.bits[0];
-    if (s) *dst *= -1;
-  }
-  return out;
+int count_str_float(float src, char* str_src) {
+    int count_str = 0, k = 1;
+    char str[100];
+
+    snprintf(str, sizeof(str), "%f", src);
+
+    for (int i = (int) strlen(str) - 1; i >= 0; i--) {
+        if (str[i] == '0' && k == 1) {
+            str[i] = '\0';
+            continue;
+        } else {
+            k = -1;
+        }
+        if (str[i] == '.') {
+            break;
+        }
+        count_str++;
+    }
+
+    strncpy(str_src, str, strlen(str) + 1);
+
+    return count_str;
 }
 
 int s21_from_float_to_decimal(float src, s21_decimal *dst) {
-  int return_val = 0;
-  dst->bits[0] = 0;
-  dst->bits[1] = 0;
-  dst->bits[2] = 0;
-  dst->bits[3] = 0;
-  if (fabs(src) < powl(10.0, -1 * MAX_POWER) && fabs(src) != 0.0) {
-    return_val = 1;
-  } else if (fabs(src) > powl(2, 96)) {
-    return_val = 1;
-  } else if (fabs(src) <= powl(2, -96) && fabs(src) != 0.0) {
-    return_val = 1;
-  } else {
-    int scale = 0;
-    if (src < 0.0) s21_set_sign(dst, 1);
-    src = fabsl(src);
-    for (; !(int)src && scale < MAX_POWER; src = src * 10) {
-      scale++;
-    }  // normalize
+    initial_num(dst);
+    if (fabsf(src) < 1e-28 && fabsf(src) > 0) {
+        return ERROR;
+    }
 
-    int i = 0;
-    for (; src < powl(2.0, 96) && scale < MAX_POWER && i < 7; i++) {
-      src *= (long double)10.0;
-      scale++;
+    char str_src[100];
+    int count_str = count_str_float(src, str_src), is_overfull = 0;
+
+    s21_decimal ten;
+    s21_from_int_to_decimal(10, &ten);
+
+    for (size_t i = 0; i < strlen(str_src); i++) {
+        if (str_src[i] != '.' && str_src[i] != '-') {
+            s21_decimal add;
+            s21_from_int_to_decimal(str_src[i] - '0', &add);
+            s21_add_simple(*dst, add, dst);
+            is_overfull = s21_mul(*dst, ten, dst);
+        }
     }
-    src = (long double)roundl(src);
-    for (i = 0; src >= powl(10.0, -1 * (7 + 1)) && i < 96; i++) {
-      src = floorl(src) / 2;
-      if (src - floorl(src) > powl(10.0, -1 * (7 + 1))) {
-        s21_dec_set_bit(dst, i, 1);
-      }
+
+    if (!is_overfull) {
+        s21_div_simple(*dst, ten, dst);
     }
-    for (int i = 0; i < 4; i++) {
+
+    set_sign(dst, src < 0);
+    set_scale(dst, count_str);
+
+    return OK;
+}
+
+int s21_from_decimal_to_int(s21_decimal src, int *dst) {
+    if (!dst) {
+        return ERROR;
     }
-    s21_set_power(dst, scale);
-  }
-  return return_val;
+
+    int exp = get_scale(src), sign;
+    sign = (get_sign(src)) ? -1 : 1;
+    s21_decimal ten;
+    s21_from_int_to_decimal(10, &ten);
+    while (exp > 0) {
+        s21_div_simple(src, ten, &src);
+        exp--;
+    }
+
+    set_bit(&src, 31, 0);
+    *dst = src.bits[0];
+    *dst *= sign;
+
+    return OK;
 }
 
 int s21_from_decimal_to_float(s21_decimal src, float *dst) {
-  int return_val = 0;
-  *dst = 0.0;
-  int scale = s21_get_power(&src);
-  for (int i = 0; i < 96; i++) {
-    if (s21_dec_get_bit(&src, i)) {
-      *dst += powl(2, i);
+    int minus = get_sign(src);
+    long double a = 0;
+    s21_decimal res = {0}, ten = {0};
+    s21_from_int_to_decimal(10, &ten);
+    s21_truncate(src, &res);
+    int sign;
+    for (int i = 0; i < 96; i++) {
+        sign = get_bit(res, i);
+        a += sign * pow(2, i);
     }
-  }
-  while (scale) {
-    *dst /= 10;
-    scale--;
-  }
-  if (s21_get_sign(&src)) {
-    *dst = *dst * (-1);
-  }
-  return return_val;
+    s21_decimal float_part = {0};
+    s21_sub(src, res, &float_part);
+    int scale = get_scale(src);
+    long double f_part = 0;
+    int count = 0;
+    for (int i = 0; i < 96; i++) {
+        sign = get_bit(float_part, i);
+        count++;
+        f_part += sign * pow(2, i);
+    }
+    *dst = f_part / pow(10, scale) + a;
+    if (minus == 1) {
+        *dst = -(*dst);
+    }
+    return OK;
 }

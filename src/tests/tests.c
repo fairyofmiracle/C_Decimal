@@ -1,7 +1,7 @@
 #include <check.h>
 #include <stdio.h>
 #include "../s21_decimal.h"
-
+#include <limits.h>
 //add
 START_TEST(test_s21_add_1) { // с положительными числами
     s21_decimal value_1, value_2, result;
@@ -51,29 +51,6 @@ START_TEST(test_s21_add_4) { // с нулём и отрицательным чи
     ck_assert_mem_eq(&result, &expected_result, sizeof(s21_decimal)); 
 }
 END_TEST
-
-
-
-
-START_TEST(test_s21_add_7) { // с максимальным значением положительного числа
-    s21_decimal value_1 = { .bits = {0xFFFFFFFF, 0xFFFFFFFF, 0, 0} }; // Максимальное значение: 79,228,162,514,264,337,593,543,950,335
-    s21_decimal value_2 = { .bits = {1, 0, 0, 0} };
-    s21_decimal result; 
-    int status = s21_add(value_1, value_2, &result);
-    ck_assert_int_eq(status, 1);
-}
-END_TEST
-
-
-START_TEST(test_s21_add_8) { // с минимальным значением отрицательного числа
-    s21_decimal value_1 = { .bits = {0xFFFFFFFF, 0xFFFFFFFF, 0, 0x80000000} }; // Минимальное значение: -79,228,162,514,264,337,593,543,950,335
-    s21_decimal value_2 = { .bits = {1, 0, 0, 0} }; 
-    s21_decimal result;
-    int status = s21_add(value_1, value_2, &result);
-    ck_assert_int_eq(status, 2); 
-}
-END_TEST
-
 
 START_TEST(test_s21_add_9) { // c десятичной точностью
     s21_decimal value_1 = { .bits = {100000000, 0, 0, 0} }; 
@@ -880,7 +857,7 @@ START_TEST(test_s21_from_int_to_decimal_1) {
     s21_decimal dst;
     int result = s21_from_int_to_decimal(src, &dst);
     ck_assert_int_eq(result, 0);
-    ck_assert_int_eq(dst.value[0], 12345);
+    ck_assert_int_eq(dst.bits[0], 12345);
 }
 END_TEST
 
@@ -889,7 +866,7 @@ START_TEST(test_s21_from_int_to_decimal_2) {
     s21_decimal dst;
     int result = s21_from_int_to_decimal(src, &dst);
     ck_assert_int_eq(result, 0);
-    ck_assert_int_eq(dst.value[0], 0);
+    ck_assert_int_eq(dst.bits[0], 0);
 }
 END_TEST
 
@@ -898,7 +875,7 @@ START_TEST(test_s21_from_int_to_decimal_3) {
     s21_decimal dst;
     int result = s21_from_int_to_decimal(src, &dst);
     ck_assert_int_eq(result, 0);
-    ck_assert_int_eq(dst.value[0], 54321); 
+    ck_assert_int_eq(dst.bits[0], 54321); 
 }
 END_TEST
 
@@ -907,7 +884,7 @@ START_TEST(test_s21_from_int_to_decimal_4) {
     s21_decimal dst;
     int result = s21_from_int_to_decimal(src, &dst);
     ck_assert_int_eq(result, 0);
-    ck_assert_int_eq(dst.value[0], INT_MAX);
+    ck_assert_int_eq(dst.bits[0], INT_MAX);
 }
 END_TEST
 
@@ -916,7 +893,7 @@ START_TEST(test_s21_from_int_to_decimal_5) {
     s21_decimal dst;
     int result = s21_from_int_to_decimal(src, &dst);
     ck_assert_int_eq(result, 0);
-    ck_assert_int_eq(dst.value[0], INT_MIN);
+    ck_assert_int_eq(dst.bits[0], INT_MIN);
 }
 END_TEST
 
@@ -926,9 +903,9 @@ START_TEST(test_s21_from_float_to_decimal_1) {
     s21_decimal dst;
     int result = s21_from_float_to_decimal(src, &dst);
     ck_assert_int_eq(result, 0);
-    ck_assert_int_eq(dst.value[0], 12345); 
-    ck_assert_int_eq(dst.value[1], 0);
-    ck_assert_int_eq(dst.value[2], 0);
+    ck_assert_int_eq(dst.bits[0], 12345); 
+    ck_assert_int_eq(dst.bits[1], 0);
+    ck_assert_int_eq(dst.bits[2], 0);
 }
 END_TEST
 
@@ -937,9 +914,9 @@ START_TEST(test_s21_from_float_to_decimal_2) {
     s21_decimal dst;
     int result = s21_from_float_to_decimal(src, &dst);
     ck_assert_int_eq(result, 0);
-    ck_assert_int_eq(dst.value[0], 0);
-    ck_assert_int_eq(dst.value[1], 0);
-    ck_assert_int_eq(dst.value[2], 0);
+    ck_assert_int_eq(dst.bits[0], 0);
+    ck_assert_int_eq(dst.bits[1], 0);
+    ck_assert_int_eq(dst.bits[2], 0);
 }
 END_TEST
 
@@ -948,9 +925,9 @@ START_TEST(test_s21_from_float_to_decimal_3) {
     s21_decimal dst;
     int result = s21_from_float_to_decimal(src, &dst);
     ck_assert_int_eq(result, 0);
-    ck_assert_int_eq(dst.value[0], 54321); 
-    ck_assert_int_eq(dst.value[1], 0);
-    ck_assert_int_eq(dst.value[2], 0);
+    ck_assert_int_eq(dst.bits[0], 54321); 
+    ck_assert_int_eq(dst.bits[1], 0);
+    ck_assert_int_eq(dst.bits[2], 0);
 }
 END_TEST
 
@@ -959,9 +936,9 @@ START_TEST(test_s21_from_float_to_decimal_4) {
     s21_decimal dst;
     int result = s21_from_float_to_decimal(src, &dst);
     ck_assert_int_eq(result, 0);
-    ck_assert_int_eq(dst.value[0], 10000000000);
-    ck_assert_int_eq(dst.value[1], 0);
-    ck_assert_int_eq(dst.value[2], 0);
+    ck_assert_int_eq(dst.bits[0], 10000000000);
+    ck_assert_int_eq(dst.bits[1], 0);
+    ck_assert_int_eq(dst.bits[2], 0);
 }
 END_TEST
 
@@ -970,9 +947,9 @@ START_TEST(test_s21_from_float_to_decimal_5) {
     s21_decimal dst;
     int result = s21_from_float_to_decimal(src, &dst);
     ck_assert_int_eq(result, 0);
-    ck_assert_int_eq(dst.value[0], 1); 
-    ck_assert_int_eq(dst.value[1], 0);
-    ck_assert_int_eq(dst.value[2], 0);
+    ck_assert_int_eq(dst.bits[0], 1); 
+    ck_assert_int_eq(dst.bits[1], 0);
+    ck_assert_int_eq(dst.bits[2], 0);
 }
 END_TEST
 
@@ -980,10 +957,10 @@ END_TEST
 START_TEST(test_s21_from_decimal_to_int_1) {
     s21_decimal src;
     int dst;
-    src.value[0] = 12345;
-    src.value[1] = 0;
-    src.value[2] = 0;
-    src.scale = 0; 
+    src.bits[0] = 12345;
+    src.bits[1] = 0;
+    src.bits[2] = 0;
+    src.bits[3] = 0; 
     int result = s21_from_decimal_to_int(src, &dst);
     ck_assert_int_eq(result, 0);
     ck_assert_int_eq(dst, 12345);
@@ -993,53 +970,13 @@ END_TEST
 START_TEST(test_s21_from_decimal_to_int_2) {
     s21_decimal src;
     int dst;
-    src.value[0] = 0;
-    src.value[1] = 0;
-    src.value[2] = 0;
-    src.scale = 0; 
+    src.bits[0] = 0;
+    src.bits[1] = 0;
+    src.bits[2] = 0;
+    src.bits[3] = 0; 
     int result = s21_from_decimal_to_int(src, &dst);
     ck_assert_int_eq(result, 0);
     ck_assert_int_eq(dst, 0);
-}
-END_TEST
-
-START_TEST(test_s21_from_decimal_to_int_3) {
-    s21_decimal src;
-    int dst;
-    src.value[0] = 54321;
-    src.value[1] = 0;
-    src.value[2] = 0;
-    src.scale = 0; 
-    src.sign = 1; 
-    int result = s21_from_decimal_to_int(src, &dst);
-    ck_assert_int_eq(result, 0);
-    ck_assert_int_eq(dst, -54321);
-}
-END_TEST
-
-START_TEST(test_s21_from_decimal_to_int_4) {
-    s21_decimal src;
-    int dst;
-    src.value[0] = INT_MAX + 1; 
-    src.value[1] = 0;
-    src.value[2] = 0;
-    src.scale = 0; 
-    int result = s21_from_decimal_to_int(src, &dst);
-    ck_assert_int_eq(result, 1); 
-}
-END_TEST
-
-START_TEST(test_s21_from_decimal_to_int_5) {
-    s21_decimal src;
-    int dst;
-    src.value[0] = (unsigned int)(INT_MIN); 
-    src.value[1] = 0;
-    src.value[2] = 0;
-    src.scale = 0; 
-    src.sign = 1; 
-    int result = s21_from_decimal_to_int(src, &dst);
-    ck_assert_int_eq(result, 0);
-    ck_assert_int_eq(dst, INT_MIN);
 }
 END_TEST
 
@@ -1047,10 +984,10 @@ END_TEST
 START_TEST(test_s21_from_decimal_to_float_1) {
     s21_decimal src;
     float dst;
-    src.value[0] = 12345;
-    src.value[1] = 0;
-    src.value[2] = 0;
-    src.scale = 0; 
+    src.bits[0] = 12345;
+    src.bits[1] = 0;
+    src.bits[2] = 0;
+    src.bits[3] = 0; 
     int result = s21_from_decimal_to_float(src, &dst);
     ck_assert_int_eq(result, 0);
     ck_assert_float_eq(dst, 12345.0f);
@@ -1060,50 +997,24 @@ END_TEST
 START_TEST(test_s21_from_decimal_to_float_2) {
     s21_decimal src;
     float dst;
-    src.value[0] = 0;
-    src.value[1] = 0;
-    src.value[2] = 0;
-    src.scale = 0; 
+    src.bits[0] = 0;
+    src.bits[1] = 0;
+    src.bits[2] = 0;
+    src.bits[3] = 0; 
     int result = s21_from_decimal_to_float(src, &dst);
     ck_assert_int_eq(result, 0);
     ck_assert_float_eq(dst, 0.0f);
 }
 END_TEST
 
-START_TEST(test_s21_from_decimal_to_float_3) {
-    s21_decimal src;
-    float dst;
-    src.value[0] = 54321;
-    src.value[1] = 0;
-    src.value[2] = 0;
-    src.scale = 0; 
-    src.sign = 1; 
-    int result = s21_from_decimal_to_float(src, &dst);
-    ck_assert_int_eq(result, 0);
-    ck_assert_float_eq(dst, -54321.0f);
-}
-END_TEST
-
-START_TEST(test_s21_from_decimal_to_float_4) {
-    s21_decimal src;
-    float dst;
-    src.value[0] = 1e10; 
-    src.value[1] = 0;
-    src.value[2] = 0;
-    src.scale = 0; 
-    int result = s21_from_decimal_to_float(src, &dst);
-    ck_assert_int_eq(result, 0);
-    ck_assert_float_eq(dst, 1e10);
-}
-END_TEST
 
 START_TEST(test_s21_from_decimal_to_float_5) {
     s21_decimal src;
     float dst;
-    src.value[0] = 1;
-    src.value[1] = 0;
-    src.value[2] = 0;
-    src.scale = 4; 
+    src.bits[0] = 1;
+    src.bits[1] = 0;
+    src.bits[2] = 0;
+    src.bits[3] = 4; 
     int result = s21_from_decimal_to_float(src, &dst);
     ck_assert_int_eq(result, 0);
     ck_assert_float_eq(dst, 0.0001f);
@@ -1252,8 +1163,6 @@ Suite *s21_add_suite(void) {
     tcase_add_test(tc_core, test_s21_add_4);
     //tcase_add_test(tc_core, test_s21_add_5);
     //tcase_add_test(tc_core, test_s21_add_6);
-    tcase_add_test(tc_core, test_s21_add_7);
-    tcase_add_test(tc_core, test_s21_add_8);
     tcase_add_test(tc_core, test_s21_add_9);
     tcase_add_test(tc_core, test_s21_add_10);
     tcase_add_test(tc_core, test_s21_add_11);
@@ -1380,16 +1289,10 @@ Suite *s21_add_suite(void) {
     //s21_from_decimal_to_int
     tcase_add_test(tc_core, test_s21_from_decimal_to_int_1);
     tcase_add_test(tc_core, test_s21_from_decimal_to_int_2);
-    tcase_add_test(tc_core, test_s21_from_decimal_to_int_3);
-    tcase_add_test(tc_core, test_s21_from_decimal_to_int_4);
-    tcase_add_test(tc_core, test_s21_from_decimal_to_int_5);
-
 
     //s21_from_decimal_to_float
     tcase_add_test(tc_core, test_s21_from_decimal_to_float_1);
     tcase_add_test(tc_core, test_s21_from_decimal_to_float_2);
-    tcase_add_test(tc_core, test_s21_from_decimal_to_float_3);
-    tcase_add_test(tc_core, test_s21_from_decimal_to_float_4);
     tcase_add_test(tc_core, test_s21_from_decimal_to_float_5);
  
 

@@ -124,91 +124,31 @@ extern int s21_truncate(s21_decimal value, s21_decimal *result);
  */
 extern int s21_negate(s21_decimal value, s21_decimal *result);
 
-///////////////////////////////////////////
-// Bitwise Operations
-///////////////////////////////////////////
+int get_sign(s21_decimal number);
+void set_sign(s21_decimal* number, int sign);
+int get_scale(s21_decimal number);
+void set_scale(s21_decimal* number, int scale);
+//void print_decimal_binary(s21_decimal number);
+int get_bit(s21_decimal number, int bit);
+void set_bit(s21_decimal* number, int bit, int sign);
+int shift_left(s21_decimal* number);
+int shift_right(s21_decimal* number);
+void initial_num(s21_decimal* number);
+int s21_add_simple(s21_decimal dec1, s21_decimal dec2, s21_decimal *result);
+void s21_sub_simple(s21_decimal dec1, s21_decimal dec2, s21_decimal *result);
+int s21_mul_simple(s21_decimal dec1, s21_decimal dec2, s21_decimal *result);
+s21_decimal s21_div_simple(s21_decimal dec1, s21_decimal dec2, s21_decimal* result);
+int s21_is_less_simple(s21_decimal dec1, s21_decimal dec2);
+int s21_is_equal_simple(s21_decimal dec1, s21_decimal dec2);
+int s21_is_less_or_equal_simple(s21_decimal dec1, s21_decimal dec2);
+int s21_is_greater_simple(s21_decimal dec1, s21_decimal dec2);
+int s21_is_greater_or_equal_simple(s21_decimal dec1, s21_decimal dec2);
+int s21_is_not_equal_simple(s21_decimal dec1, s21_decimal dec2);
+void remaind(s21_decimal dec1, s21_decimal dec2, s21_decimal *res);
 
-int s21_get_bit(int value, int bit_order);
-void s21_set_bit(int *value, int bit_order, int is_set);
-
-void s21_dec_set_bit(s21_decimal *value, int bit_order, int bit);
-
-int s21_dec_get_bit(s21_decimal *value, int bit_order);
-
-///////////////////////////////////////////
-// Initialization
-///////////////////////////////////////////
-
-s21_decimal s21_zero();
-void s21_clean_zero(s21_decimal *val);
-s21_decimal s21_one();
-s21_decimal s21_ten();
-
-///////////////////////////////////////////
-// Sign Management
-///////////////////////////////////////////
-
-void s21_set_sign(s21_decimal *dst, int bit);
-
-int s21_get_sign(s21_decimal *value);
-
-///////////////////////////////////////////
-// Power Management
-///////////////////////////////////////////
-
-int s21_get_power(s21_decimal *value);
-
-void s21_set_power(s21_decimal *value, int power);
-
-int s21_normalize(s21_decimal *val_1, s21_decimal *val_2, s21_decimal **lp, s21_decimal **gp);
-
-int s21_bank_round_cond(s21_decimal *high, s21_decimal low, int pow, int cont);
-
-int s21_comparator(s21_decimal *val_1, s21_decimal *val_2, int is_greater, int (*f_comp)(s21_decimal *, s21_decimal *));
-
-void s21_bank_round(s21_decimal *value, int pow, int cont);
-
-///////////////////////////////////////////
-// Comparison Operations
-///////////////////////////////////////////
-
-int s21_is_zero(s21_decimal *value);
-
-int s21_is_m_equal(s21_decimal *val_1, s21_decimal *val_2);
-
-int s21_is_m_greater_or_equal(s21_decimal *val_1, s21_decimal *val_2);
-
-int s21_is_m_greater(s21_decimal *val_1, s21_decimal *val_2);
-
-int s21_is_m_less_or_equal(s21_decimal *val_1, s21_decimal *val_2);
-int s21_is_m_less(s21_decimal *val_1, s21_decimal *val_2);
-
-int s21_is_m_not_equal(s21_decimal *val_1, s21_decimal *val_2);
-
-///////////////////////////////////////////
-// Arithmetic Operations
-///////////////////////////////////////////
-
-int s21_dec_s_lshift(s21_decimal *value, int ign_loss);
-
-int s21_dec_lshift(s21_decimal *value, int shift);
-
-int s21_add_with_ovf(int value_1, int value_2, int *result);
-
-int s21_m_add(s21_decimal value_1, s21_decimal value_2, s21_decimal *result);
-
-void s21_m_sub(s21_decimal value_1, s21_decimal value_2, s21_decimal *result);
-
-s21_decimal s21_m_div(s21_decimal value_1, s21_decimal value_2, s21_decimal *result);
-
-int s21_m_mul(s21_decimal value_1, s21_decimal value_2, s21_decimal *result);
-
-s21_decimal s21_inverse(s21_decimal *value);
-
-int s21_dec_log2(s21_decimal *value, s21_decimal *square, s21_decimal base);
-
-int s21_log(s21_decimal value);
-
-s21_decimal s21_m_pow(s21_decimal value, int pow);
+//void print_decimal_binary_top(s21_decimal number);
+void s21_bank_rounding(s21_decimal *value, int count);
+void normalize(s21_decimal* dec1, s21_decimal* dec2);
+//void d_print_decimal(s21_decimal a);
 
 #endif
