@@ -31,10 +31,12 @@ $(TARGET_COV): $(OBJ_COV)
 	$(CC) $(CFLAGS) $(GCOV_FLAGS) -c $< -o $@
 
 test: $(TARGET_COV) $(TEST_OBJ_COV)
+	rm -f *.gcov.o *.gcov.gcno
 	$(CC) $(CFLAGS) $(GCOV_FLAGS) -o $(TEST_BIN) $(TEST_OBJ_COV) $(TARGET_COV) $(CHECK_LIBS)
 	./$(TEST_BIN)
-	rm -f $(TEST_BIN) $(TEST_OBJ_COV) $(TARGET_COV) *.gcda *.gcno *.gcov.o *.gcov.gcno
-	rm -f */*.gcov.o */*.gcov.gcno
+	rm -f $(TEST_BIN) $(TEST_OBJ_COV) $(TARGET_COV) *.gcda *.gcno
+	rm -f tests/*.gcov.o tests/*.gcov.gcno
+
 
 gcov_report: $(TARGET_COV) $(TEST_OBJ_COV)
 	$(CC) $(CFLAGS) $(GCOV_FLAGS) -o $(TEST_BIN) $(TEST_OBJ_COV) $(TARGET_COV) $(CHECK_LIBS)
