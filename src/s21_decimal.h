@@ -16,12 +16,14 @@
 #define START_SCALE_BIT 16
 #define MAX_HIGHT_BIT 96
 #define MAX_BIT 0xFFFFFFFF
+#define MAX_POWER 28
 
 #define s21_NAN (__builtin_nanf(""))
 #define s21_INF (__builtin_inff())
 #define is_nan(x) __builtin_isnan(x)
 #define is_inf(x) __builtin_isinf(x)
 #define is_negative(x) ((x) < 0)
+#define s21_abs(x) ((x) < 0) ? (-(x)) : ((x))
 
 #define DECIMAL_MAX                           \
   (s21_decimal) {                             \
@@ -43,7 +45,7 @@ typedef enum {
   ARITHMETHIC_ZERO_DIV
 } ARITHMETHIC_RES;
 
-typedef enum ARITHMETIC_OPERATORS{ PLUS = 0, MIN = 1, MUL = 2, DIV = 3 } ARITHMETIC_OPERATORS;
+typedef enum ARITHMETIC_OPERATIONS{ PLUS, MIN, MUL, DIV } ARITHMETIC_OPERATIONS;
 
 typedef enum {
   OK,
@@ -122,33 +124,91 @@ extern int s21_truncate(s21_decimal value, s21_decimal *result);
  */
 extern int s21_negate(s21_decimal value, s21_decimal *result);
 
-int s21_get_bit(const s21_decimal *num, int pos);
+///////////////////////////////////////////
+// Bitwise Operations
+///////////////////////////////////////////
 
-void s21_set_bit(s21_decimal *num, int pos, int bit);
+int s21_get_bit(int value, int bit_order);
+void s21_set_bit(int *value, int bit_order, int is_set);
 
-int s21_get_sign(const s21_decimal *num);
+void s21_dec_set_bit(s21_decimal *value, int bit_order, int bit);
 
-void s21_set_sign(s21_decimal *num, int sign);
+int s21_dec_get_bit(s21_decimal *value, int bit_order);
 
-int s21_get_scale(const s21_decimal *num);
+///////////////////////////////////////////
+// Initialization
+///////////////////////////////////////////
 
-void s21_set_scale(s21_decimal *num, int scale);
+s21_decimal s21_zero();
+void s21_clean_zero(s21_decimal *val);
+s21_decimal s21_one();
+s21_decimal s21_ten();
 
-void s21_clear_bits(s21_decimal *num);
+///////////////////////////////////////////
+// Sign Management
+///////////////////////////////////////////
 
-void s21_init_decimal(s21_decimal *num);
+void s21_set_sign(s21_decimal *dst, int bit);
 
-void s21_copy_decimal(s21_decimal *src, s21_decimal *dst);
+int s21_get_sign(s21_decimal *value);
 
-void s21_add_char_to_beginning(char *str, char ch);
+///////////////////////////////////////////
+// Power Management
+///////////////////////////////////////////
 
-int s21_is_null_decimal(s21_decimal *num);
+int s21_get_power(s21_decimal *value);
 
+void s21_set_power(s21_decimal *value, int power);
 
-void eq_scale(s21_decimal *dst1, s21_decimal *dst2);
+int s21_normalize(s21_decimal *val_1, s21_decimal *val_2, s21_decimal **lp, s21_decimal **gp);
 
-void s21_cpy_decimal(s21_decimal *src, s21_decimal *dst);
+int s21_bank_round_cond(s21_decimal *high, s21_decimal low, int pow, int cont);
 
-int buffer_overflow(s21_decimal val_1, s21_decimal val_2, ARITHMETIC_OPERATORS oper);
+int s21_comparator(s21_decimal *val_1, s21_decimal *val_2, int is_greater, int (*f_comp)(s21_decimal *, s21_decimal *));
+
+void s21_bank_round(s21_decimal *value, int pow, int cont);
+
+///////////////////////////////////////////
+// Comparison Operations
+///////////////////////////////////////////
+
+int s21_is_zero(s21_decimal *value);
+
+int s21_is_m_equal(s21_decimal *val_1, s21_decimal *val_2);
+
+int s21_is_m_greater_or_equal(s21_decimal *val_1, s21_decimal *val_2);
+
+int s21_is_m_greater(s21_decimal *val_1, s21_decimal *val_2);
+
+int s21_is_m_less_or_equal(s21_decimal *val_1, s21_decimal *val_2);
+int s21_is_m_less(s21_decimal *val_1, s21_decimal *val_2);
+
+int s21_is_m_not_equal(s21_decimal *val_1, s21_decimal *val_2);
+
+///////////////////////////////////////////
+// Arithmetic Operations
+///////////////////////////////////////////
+
+int s21_dec_s_lshift(s21_decimal *value, int ign_loss);
+
+int s21_dec_lshift(s21_decimal *value, int shift);
+
+int s21_add_with_ovf(int value_1, int value_2, int *result);
+
+int s21_m_add(s21_decimal value_1, s21_decimal value_2, s21_decimal *result);
+
+void s21_m_sub(s21_decimal value_1, s21_decimal value_2, s21_decimal *result);
+
+s21_decimal s21_m_div(s21_decimal value_1, s21_decimal value_2, s21_decimal *result);
+
+int s21_m_mul(s21_decimal value_1, s21_decimal value_2, s21_decimal *result);
+
+s21_decimal s21_inverse(s21_decimal *value);
+
+int s21_dec_log2(s21_decimal *value, s21_decimal *square, s21_decimal base);
+
+int s21_log(s21_decimal value);
+
+s21_decimal s21_m_pow(s21_decimal value, int pow);
 
 #endif

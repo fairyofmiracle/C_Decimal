@@ -3,7 +3,7 @@ CFLAGS = -Wall -Wextra -Werror -std=c11
 GCOV_FLAGS = -fprofile-arcs -ftest-coverage
 CHECK_LIBS = -lcheck -lm -pthread -lrt -lsubunit
 
-SRC = s21_decimal.c arithmetic_operators.c comprasion_operators.c converters.c other_functions.c
+SRC = s21_decimal.c comprasion_operators.c converters.c arithmetic_operators.c other_functions.c
 OBJ = $(SRC:.c=.o)
 OBJ_COV = $(SRC:.c=.gcov.o)
 TEST_SRC = tests/tests.c
