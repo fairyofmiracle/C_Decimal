@@ -1,28 +1,26 @@
 #include "s21_decimal.h"
 
+// ------------------------------------
+// Bit Manipulation Functions
+// ------------------------------------
+
 int get_sign(s21_decimal number) {
-    int sign;
-    if ((number.bits[3] & (1 << 31)) == 0) {
-        sign = 0;
-    } else {
-        sign = 1;
-    }
-    return sign;
+    return ((number.bits[SCALE] & (1 << HIGHEST_BIT_IN_32_BIT_PART)) == 0) ? 0 : 1;
 }
 
 void set_sign(s21_decimal* number, int sign) {
     if (sign == 0) {
-        number->bits[3] = number->bits[3] & ~(1 << 31);
+        number->bits[SCALE] = number->bits[SCALE] & ~(1 << HIGHEST_BIT_IN_32_BIT_PART);
     } else {
-        number->bits[3] = number->bits[3] | (1 << 31);
+        number->bits[SCALE] = number->bits[SCALE] | (1 << HIGHEST_BIT_IN_32_BIT_PART);
     }
 }
 
 int get_scale(s21_decimal number) {
-    int shift = 16;
+    int shift = START_SCALE_BIT;
     int scale = 0, i = 0;
-    while (shift <= 23) {
-        int bit = ((number.bits[3] & (1 << shift)) != 0);
+    while (shift <= LAST_SCALE_BIT) {
+        int bit = ((number.bits[SCALE] & (1 << shift)) != 0);
         scale += bit * pow(2, i);
         shift++;
         i++;
@@ -31,126 +29,62 @@ int get_scale(s21_decimal number) {
 }
 
 void set_scale(s21_decimal* number, int scale) {
-    int shift = 16;
-    while (shift <= 23) {
-        if (scale > 0 && scale % 2 == 1) {
-        number->bits[3] = number->bits[3] | (1 << shift);
-        } else {
-        number->bits[3] = number->bits[3] & ~(1 << shift);
-        }
+    int shift = START_SCALE_BIT;
+    while (shift <= LAST_SCALE_BIT) {
+        if (scale > 0 && scale % 2 == 1) number->bits[SCALE] = number->bits[SCALE] | (1 << shift);
+
+        else number->bits[SCALE] = number->bits[SCALE] & ~(1 << shift);
+        
         scale /= 2;
         shift++;
     }
 }
 
-int get_bit(s21_decimal number, int bit) {
-    int sign;
-    if ((number.bits[bit / 32] & (1 << bit % 32)) == 0) {
-        sign = 0;
-    } else {
-        sign = 1;
-    }
-    return sign;
+int get_bit(s21_decimal number, int value) {
+    return ((number.bits[value / COUNT_BITS_IN_PART] & (1 << value % COUNT_BITS_IN_PART)) == 0) ? 0 : 1;
 }
 
 void set_bit(s21_decimal* number, int bit, int sign) {
-    if (sign == 0) {
-        number->bits[bit / 32] = number->bits[bit / 32] & ~(1 << bit % 32);
-    } else {
-        number->bits[bit / 32] = number->bits[bit / 32] | (1 << bit % 32);
-    }
-}
+    int pos = bit / COUNT_BITS_IN_PART;
 
-void initial_num(s21_decimal* number) {
-    memset(number, 0, sizeof(s21_decimal));
+    if (sign) number->bits[pos] = number->bits[pos] | (1 << bit % COUNT_BITS_IN_PART);
+
+    else number->bits[pos] = number->bits[pos] & ~(1 << bit % COUNT_BITS_IN_PART);
 }
 
 int shift_left(s21_decimal* number) {
-    int is_overflow = get_bit(*number, 95);
-    for (int i = 95; i >= 0; i--) {
-        if (i != 0) {
-            set_bit(number, i, get_bit(*number, i - 1));
-        } else {
-            set_bit(number, i, 0);
-        }
+    int is_overflow = get_bit(*number, MAX_HIGHT_BIT);
+    for (int i = MAX_HIGHT_BIT; i >= 0; i--) {
+        if (i != 0) set_bit(number, i, get_bit(*number, i - 1));
+
+        else set_bit(number, i, 0);
     }
+
     return is_overflow;
 }
 
 int shift_right(s21_decimal* number) {
     int is_overflow = get_bit(*number, 1);
-    for (int i = 0; i < 96; i++) {
-        if (i != 95) {
-            set_bit(number, i, get_bit(*number, i + 1));
-        } else {
-            set_bit(number, i, 0);
-        }
+    for (int i = 0; i < MAX_HIGHT_BIT + 1; i++) {
+        if (i != MAX_HIGHT_BIT) set_bit(number, i, get_bit(*number, i + 1));
+
+        else set_bit(number, i, 0);
     }
+    
     return is_overflow;
 }
 
-int s21_is_less_simple(s21_decimal dec1, s21_decimal dec2) {
-    int is_less = FALSE;
-    for (int i = 95; i >= 0; i--) {
-        if (get_bit(dec1, i) ^ get_bit(dec2, i)) {
-            is_less = get_bit(dec2, i);
-            break;
-        }
-    }
+// ------------------------------------
+// Initialization Functions
+// ------------------------------------
 
-    return is_less;
+void initial_num(s21_decimal* number) {
+    memset(number, 0, sizeof(s21_decimal));
 }
 
-int s21_is_equal_simple(s21_decimal dec1, s21_decimal dec2) {
-    int is_equal = TRUE;
-    for (int i = 95; i >= 0; i--) {
-        if (get_bit(dec1, i) != get_bit(dec2, i)) {
-            is_equal = FALSE;
-            break;
-        }
-    }
-
-    return is_equal;
-}
-
-int s21_is_less_or_equal_simple(s21_decimal dec1, s21_decimal dec2) {
-  return s21_is_less_simple(dec1, dec2) ||
-         s21_is_equal_simple(dec1, dec2);
-}
-
-int s21_is_greater_simple(s21_decimal dec1, s21_decimal dec2) {
-  return !s21_is_less_or_equal_simple(dec1, dec2);
-}
-
-int s21_is_greater_or_equal_simple(s21_decimal dec1, s21_decimal dec2) {
-  return s21_is_greater_simple(dec1, dec2) ||
-         s21_is_equal_simple(dec1, dec2);
-}
-
-int s21_is_not_equal_simple(s21_decimal dec1, s21_decimal dec2) {
-  return !s21_is_equal_simple(dec1, dec2);
-}
-
-void s21_bank_rounding(s21_decimal *value, int count) {
-    int system_bit = value->bits[3];
-    int exp = get_scale(*value) - count;
-    while (count > 0) {
-        s21_decimal base = {0}, one = {0}, two = {0}, two_res = {0};
-        s21_from_int_to_decimal(10, &base);
-        s21_from_int_to_decimal(1, &one);
-        s21_from_int_to_decimal(2, &two);
-        s21_decimal dec_mod = s21_div_simple(*value, base, value);
-        if (dec_mod.bits[0] > 5) {
-        s21_add_simple(*value, one, value);
-        } else if (dec_mod.bits[0] == 5) {
-        two_res = s21_div_simple(*value, two, NULL);
-        if (s21_is_equal_simple(one, two_res)) s21_add_simple(*value, one, value);
-        }
-        count--;
-    }
-    value->bits[3] = system_bit;
-    set_scale(value, exp);
-}
+// ------------------------------------
+// Simple Arithmetic Operations
+// ------------------------------------
 
 int s21_add_simple(s21_decimal dec1, s21_decimal dec2, s21_decimal* result) {
     initial_num(result);
@@ -189,27 +123,27 @@ void s21_sub_simple(s21_decimal dec1, s21_decimal dec2, s21_decimal* result) {
 int s21_mul_simple(s21_decimal dec1, s21_decimal dec2, s21_decimal* result) {
     s21_decimal tmp;
     initial_num(&tmp);
-    int is_owerfull = 0;
-    for (int i = 0; i < 96 && !is_owerfull; i++) {
+    int is_overflow = 0;
+    for (int i = 0; i < 96 && !is_overflow; i++) {
         if (get_bit(dec2, i) == 1) {
             s21_decimal temp = dec1;
             int k = 0;
             while (k < i) {
                 if (shift_left(&temp)) {
-                    is_owerfull = 1;
+                    is_overflow = 1;
                     break;
                 }
                 k++;
             }
-            if (is_owerfull || (is_owerfull = s21_add_simple(temp, tmp, &tmp))) {
+            if (is_overflow || (is_overflow = s21_add_simple(temp, tmp, &tmp))) {
                 break;
             }
         }
     }
 
-    if (!is_owerfull) *result = tmp;
+    if (!is_overflow) *result = tmp;
 
-  return is_owerfull;
+    return is_overflow;
 }
 
 s21_decimal s21_div_simple(s21_decimal dec1, s21_decimal dec2, s21_decimal* result) {
@@ -221,13 +155,13 @@ s21_decimal s21_div_simple(s21_decimal dec1, s21_decimal dec2, s21_decimal* resu
         while (1) {
             s21_decimal copy_dec2 = dec2;
             while (s21_is_greater_or_equal_simple(dec1, copy_dec2) &&
-                      !(get_bit(dec1, 95) && get_bit(copy_dec2, 95))) {
+                   !(get_bit(dec1, 95) && get_bit(copy_dec2, 95))) {
                 shift_left(&copy_dec2);
                 shift_left(&temp);
             }
 
             if (!(get_bit(dec1, 95) && get_bit(copy_dec2, 95)) ||
-                    (s21_is_greater_or_equal_simple(copy_dec2, dec1))) {
+                (s21_is_greater_or_equal_simple(copy_dec2, dec1))) {
                 shift_right(&copy_dec2);
                 shift_right(&temp);
             }
@@ -245,3 +179,71 @@ s21_decimal s21_div_simple(s21_decimal dec1, s21_decimal dec2, s21_decimal* resu
     return fmod;
 }
 
+// ------------------------------------
+// Comparison Operations
+// ------------------------------------
+
+int s21_is_less_simple(s21_decimal dec1, s21_decimal dec2) {
+    int is_less = FALSE;
+    for (int i = 95; i >= 0; i--) {
+        if (get_bit(dec1, i) ^ get_bit(dec2, i)) {
+            is_less = get_bit(dec2, i);
+            break;
+        }
+    }
+
+    return is_less;
+}
+
+int s21_is_equal_simple(s21_decimal dec1, s21_decimal dec2) {
+    int is_equal = TRUE;
+    for (int i = 95; i >= 0; i--) {
+        if (get_bit(dec1, i) != get_bit(dec2, i)) {
+            is_equal = FALSE;
+            break;
+        }
+    }
+
+    return is_equal;
+}
+
+int s21_is_less_or_equal_simple(s21_decimal dec1, s21_decimal dec2) {
+    return s21_is_less_simple(dec1, dec2) || s21_is_equal_simple(dec1, dec2);
+}
+
+int s21_is_greater_simple(s21_decimal dec1, s21_decimal dec2) {
+    return !s21_is_less_or_equal_simple(dec1, dec2);
+}
+
+int s21_is_greater_or_equal_simple(s21_decimal dec1, s21_decimal dec2) {
+    return s21_is_greater_simple(dec1, dec2) || s21_is_equal_simple(dec1, dec2);
+}
+
+int s21_is_not_equal_simple(s21_decimal dec1, s21_decimal dec2) {
+    return !s21_is_equal_simple(dec1, dec2);
+}
+
+// ------------------------------------
+// Utility Functions
+// ------------------------------------
+
+void s21_bank_rounding(s21_decimal *value, int count) {
+    int system_bit = value->bits[3];
+    int exp = get_scale(*value) - count;
+    while (count > 0) {
+        s21_decimal base = {0}, one = {0}, two = {0}, two_res = {0};
+        s21_from_int_to_decimal(10, &base);
+        s21_from_int_to_decimal(1, &one);
+        s21_from_int_to_decimal(2, &two);
+        s21_decimal dec_mod = s21_div_simple(*value, base, value);
+        if (dec_mod.bits[0] > 5) {
+            s21_add_simple(*value, one, value);
+        } else if (dec_mod.bits[0] == 5) {
+            two_res = s21_div_simple(*value, two, NULL);
+            if (s21_is_equal_simple(one, two_res)) s21_add_simple(*value, one, value);
+        }
+        count--;
+    }
+    value->bits[3] = system_bit;
+    set_scale(value, exp);
+}

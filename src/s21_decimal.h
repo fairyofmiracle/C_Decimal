@@ -10,11 +10,13 @@
 #define TRUE 1
 #define FALSE 0
 #define SIZE_S21_DECIMAL 4
+#define HIGHEST_BIT_IN_32_BIT_PART 31
 #define COUNT_BITS_IN_PART 32
 #define COUNT_BITS_IN_DECIMAL 128
 #define MASK 0xFF  // 0b11111111
 #define START_SCALE_BIT 16
-#define MAX_HIGHT_BIT 96
+#define LAST_SCALE_BIT 23
+#define MAX_HIGHT_BIT 95
 #define MAX_BIT 0xFFFFFFFF
 #define MAX_POWER 28
 
@@ -31,7 +33,7 @@
   }
 #define DECIMAL_MIN                                                     \
   (s21_decimal) {                                                       \
-    { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 1 << COUNT_BITS_IN_PART - 1 } \
+    { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 1 << HIGHEST_BIT_IN_32_BIT_PART} \
   }
 
 typedef struct {
@@ -124,31 +126,51 @@ extern int s21_truncate(s21_decimal value, s21_decimal *result);
  */
 extern int s21_negate(s21_decimal value, s21_decimal *result);
 
+// ------------------------------------
+// Bit Manipulation Functions
+// ------------------------------------
+
 int get_sign(s21_decimal number);
 void set_sign(s21_decimal* number, int sign);
 int get_scale(s21_decimal number);
 void set_scale(s21_decimal* number, int scale);
-//void print_decimal_binary(s21_decimal number);
 int get_bit(s21_decimal number, int bit);
 void set_bit(s21_decimal* number, int bit, int sign);
 int shift_left(s21_decimal* number);
 int shift_right(s21_decimal* number);
+
+// ------------------------------------
+// Initialization Functions
+// ------------------------------------
+
 void initial_num(s21_decimal* number);
+
+// ------------------------------------
+// Simple Arithmetic Operations
+// ------------------------------------
+
 int s21_add_simple(s21_decimal dec1, s21_decimal dec2, s21_decimal *result);
 void s21_sub_simple(s21_decimal dec1, s21_decimal dec2, s21_decimal *result);
 int s21_mul_simple(s21_decimal dec1, s21_decimal dec2, s21_decimal *result);
 s21_decimal s21_div_simple(s21_decimal dec1, s21_decimal dec2, s21_decimal* result);
+void remaind(s21_decimal dec1, s21_decimal dec2, s21_decimal *res);
+
+// ------------------------------------
+// Comparison Operations
+// ------------------------------------
+
 int s21_is_less_simple(s21_decimal dec1, s21_decimal dec2);
 int s21_is_equal_simple(s21_decimal dec1, s21_decimal dec2);
 int s21_is_less_or_equal_simple(s21_decimal dec1, s21_decimal dec2);
 int s21_is_greater_simple(s21_decimal dec1, s21_decimal dec2);
 int s21_is_greater_or_equal_simple(s21_decimal dec1, s21_decimal dec2);
 int s21_is_not_equal_simple(s21_decimal dec1, s21_decimal dec2);
-void remaind(s21_decimal dec1, s21_decimal dec2, s21_decimal *res);
 
-//void print_decimal_binary_top(s21_decimal number);
+// ------------------------------------
+// Utility Functions
+// ------------------------------------
+
 void s21_bank_rounding(s21_decimal *value, int count);
 void normalize(s21_decimal* dec1, s21_decimal* dec2);
-//void d_print_decimal(s21_decimal a);
 
 #endif

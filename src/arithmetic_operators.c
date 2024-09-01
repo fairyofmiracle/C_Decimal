@@ -90,13 +90,3 @@ int s21_div(s21_decimal dec1, s21_decimal dec2, s21_decimal *result) {
 
     return OK;
 }
-
-// int s21_mod(s21_decimal dec1, s21_decimal dec2, s21_decimal *result) {
-//     s21_decimal nul = {0};
-//     if (s21_is_equal(dec2, nul)) {
-//         return ARITHMETHIC_ZERO_DIV;
-//     }
-//     *result = s21_div_simple(dec1, dec2, NULL);
-
-//     return OK;
-// }
