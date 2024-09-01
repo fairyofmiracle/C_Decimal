@@ -113,12 +113,12 @@ void Simple_Sub(s21_decimal value1, s21_decimal value2, s21_decimal *result) {
         Set_Bit(result, i, bit_dec1 ^ bit_dec2);
 
         if (!bit_dec1 && bit_dec2) {
-            int k = i + 1;
-            while ((bit_dec1 = Get_Bit(value1, k)) != 1) {
-                Set_Bit(&value1, k, 1);
-                k++;
+            int j = i + 1;
+            while ((bit_dec1 = Get_Bit(value1, j)) != 1) {
+                Set_Bit(&value1, j, 1);
+                j++;
             }
-            Set_Bit(&value1, k, 0);
+            Set_Bit(&value1, j, 0);
         }
     }
 }
@@ -130,13 +130,13 @@ int Simple_Mul(s21_decimal value1, s21_decimal value2, s21_decimal *result) {
     for (int i = 0; i < MAX_HIGHT_BIT + 1 && !is_overflow; i++) {
         if (Get_Bit(value2, i) == 1) {
             s21_decimal temp = value1;
-            int k = 0;
-            while (k < i) {
+            int j = 0;
+            while (j < i) {
                 if (shift_left(&temp)) {
                     is_overflow = 1;
                     break;
                 }
-                k++;
+                j++;
             }
             if (is_overflow || (is_overflow = Simple_Add(temp, tmp, &tmp))) {
                 break;

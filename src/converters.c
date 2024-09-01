@@ -6,11 +6,11 @@ int s21_from_int_to_decimal(int src, s21_decimal *dst) {
     dst->bits[LOW_BIT] = (src >= 0) ? src : -src;
 
     Set_Sign(dst, src < 0);
-    
+
     return OK;
 }
 
-int count_str_float(float src, char* str_src) {
+static int count_str_float(float src, char* str_src) {
     int count_str = 0, flag = 1;
     char str[BUFF_SIZE];
 
@@ -64,8 +64,7 @@ int s21_from_float_to_decimal(float src, s21_decimal *dst) {
 int s21_from_decimal_to_int(s21_decimal src, int *dst) {
     if (!dst) return ERROR;
     
-    int exp = Get_Scale(src), sign;
-    sign = (Get_Sign(src)) ? -1 : 1;
+    int exp = Get_Scale(src);
 
     s21_decimal ten;
     s21_from_int_to_decimal(10, &ten);
@@ -78,6 +77,7 @@ int s21_from_decimal_to_int(s21_decimal src, int *dst) {
     Set_Bit(&src, HIGHEST_BIT_IN_32_BIT_PART, 0);
 
     *dst = src.bits[LOW_BIT];
+    int sign = (Get_Sign(src)) ? -1 : 1;
     *dst *= sign;
 
     return OK;
@@ -85,7 +85,7 @@ int s21_from_decimal_to_int(s21_decimal src, int *dst) {
 
 int s21_from_decimal_to_float(s21_decimal src, float *dst) {
     int sign_flag = Get_Sign(src);
-    long double a = 0;
+    long double temp = 0;
 
     s21_decimal res = {0}, ten = {0};
 
@@ -96,23 +96,23 @@ int s21_from_decimal_to_float(s21_decimal src, float *dst) {
 
     for (int i = 0; i < MAX_HIGHT_BIT + 1; i++) {
         sign = Get_Bit(res, i);
-        a += sign * pow(2, i);
+        temp += sign * pow(2, i);
     }
 
     s21_decimal float_part = {0};
     s21_sub(src, res, &float_part);
 
     int scale = Get_Scale(src);
-    long double f_part = 0;
+    long double lf_part = 0;
     int count = 0;
 
     for (int i = 0; i < MAX_HIGHT_BIT + 1; i++) {
         sign = Get_Bit(float_part, i);
         count++;
-        f_part += sign * pow(2, i);
+        lf_part += sign * pow(2, i);
     }
 
-    *dst = f_part / pow(10, scale) + a;
+    *dst = lf_part / pow(10, scale) + temp;
 
     if (sign_flag) *dst = -(*dst);
     

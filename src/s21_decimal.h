@@ -2,7 +2,6 @@
 #define INC_S21_DECIMAL__H
 
 #include <math.h>
-#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -12,12 +11,9 @@
 #define SIZE_S21_DECIMAL 4
 #define HIGHEST_BIT_IN_32_BIT_PART 31
 #define COUNT_BITS_IN_PART 32
-#define COUNT_BITS_IN_DECIMAL 128
-#define MASK 0xFF  // 0b11111111
 #define START_SCALE_BIT 16
 #define LAST_SCALE_BIT 23
 #define MAX_HIGHT_BIT 95
-#define MAX_BIT 0xFFFFFFFF
 #define MAX_POWER 28
 #define BUFF_SIZE 128
 
@@ -147,7 +143,6 @@ int Simple_Add(s21_decimal value1, s21_decimal value2, s21_decimal *result);
 void Simple_Sub(s21_decimal value1, s21_decimal value2, s21_decimal *result);
 int Simple_Mul(s21_decimal value1, s21_decimal value2, s21_decimal *result);
 s21_decimal Simple_Div(s21_decimal value1, s21_decimal value2, s21_decimal *result);
-void Remaind(s21_decimal value1, s21_decimal value2, s21_decimal *res);
 
 // ------------------------------------
 // Comparison Operations
