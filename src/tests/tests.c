@@ -806,7 +806,7 @@ START_TEST(test_s21_from_float_to_decimal_1) {
     float src = 123.45f;
     s21_decimal dst;
     int result = s21_from_float_to_decimal(src, &dst);
-    s21_bank_rounding(&dst, 4);
+    Bank_Round(&dst, 4);
     ck_assert_int_eq(result, 0);
     ck_assert_int_eq(dst.bits[0], 12345); // Значение 123.45 представлено как 12345 с масштабом 2
     ck_assert_int_eq(dst.bits[1], 0);
@@ -833,7 +833,7 @@ START_TEST(test_s21_from_float_to_decimal_3) {
     float src = -543.21f;
     s21_decimal dst;
     int result = s21_from_float_to_decimal(src, &dst);
-    s21_bank_rounding(&dst, 4);
+    Bank_Round(&dst, 4);
     ck_assert_int_eq(result, 0);
     ck_assert_int_eq(dst.bits[0], 54321); // Значение 543.21 представлено как 54321 с масштабом 2
     ck_assert_int_eq(dst.bits[1], 0);

@@ -5,24 +5,24 @@ int s21_floor(s21_decimal value, s21_decimal *result) {
     s21_from_int_to_decimal(10, &base);
     s21_from_int_to_decimal(0, &zero);
     s21_from_int_to_decimal(1, &one);
-    int sign = get_sign(value);
+    int sign = Get_Sign(value);
     s21_truncate(value, result);
 
     if (sign == 1 && !s21_is_equal(value, *result)) {
-        s21_add_simple(*result, one, result);
+        Simple_Add(*result, one, result);
     }
-    set_sign(result, sign);
+    Set_Sign(result, sign);
     return OK;
 }
 
 int s21_round(s21_decimal value, s21_decimal *result) {
-    int sign = get_sign(value);
+    int sign = Get_Sign(value);
     s21_decimal base = {0}, mul = {0}, one = {0};
     s21_decimal copy = value;
     s21_truncate(value, result);
     s21_from_int_to_decimal(10, &base);
     s21_from_int_to_decimal(1, &one);
-    int scale = get_scale(value);
+    int scale = Get_Scale(value);
 
     if (scale != 0)
         scale--;
@@ -30,31 +30,31 @@ int s21_round(s21_decimal value, s21_decimal *result) {
         s21_div(value, base, &value);
         scale--;
     }
-    mul = s21_div_simple(value, base, &value);
+    mul = Simple_Div(value, base, &value);
     if (mul.bits[0] >= 5 && !s21_is_equal(copy, *result)) {
-        s21_add_simple(*result, one, result);
+        Simple_Add(*result, one, result);
     }
-    set_sign(result, sign);
+    Set_Sign(result, sign);
     return OK;
 }
 
 int s21_truncate(s21_decimal value, s21_decimal *result) {
-    int sign = get_sign(value);
-    int scale = get_scale(value);
+    int sign = Get_Sign(value);
+    int scale = Get_Scale(value);
     s21_decimal base = {0};
     *result = value;
     s21_from_int_to_decimal(10, &base);
 
     while (scale != 0) {
-        s21_div_simple(*result, base, result);
+        Simple_Div(*result, base, result);
         scale--;
     }
-    set_sign(result, sign);
+    Set_Sign(result, sign);
     return OK;
 }
 
 int s21_negate(s21_decimal value, s21_decimal *result) {
     *result = value;
-    set_sign(result, !get_sign(value));
+    Set_Sign(result, !Get_Sign(value));
     return OK;
 }

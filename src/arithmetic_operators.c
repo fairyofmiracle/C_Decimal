@@ -1,92 +1,105 @@
 #include "s21_decimal.h"
 
-void normalize(s21_decimal* dec1, s21_decimal* dec2) {
-    int scl1 = get_scale(*dec1);
-    int scl2 = get_scale(*dec2);
+void Normalize(s21_decimal* num1, s21_decimal* num2) {
+    int scale1 = Get_Scale(*num1);
+    int scale2 = Get_Scale(*num2);
 
-    int v1 = dec1->bits[3];
-    int v2 = dec2->bits[3];
+    int temp1 = num1->bits[SCALE];
+    int temp2 = num2->bits[SCALE];
 
-    int min_scl = (scl1 < scl2) ? scl1 : scl2;
-    int max_scl = (scl1 > scl2) ? scl1 : scl2;
-    s21_decimal* min_val = (scl1 < scl2) ? dec1 : dec2;
-    s21_decimal* max_val = (scl1 > scl2) ? dec1 : dec2;
+    int min_scale = (scale1 < scale2) ? scale1 : scale2;
+    int max_scale = (scale1 > scale2) ? scale1 : scale2;
+
+    s21_decimal* min_value = (scale1 < scale2) ? num1 : num2;
+    s21_decimal* max_value = (scale1 > scale2) ? num1 : num2;
     s21_decimal ten;
+
     s21_from_int_to_decimal(10, &ten);
 
-    while (min_scl != max_scl) {
-        if (min_scl < 28 && !s21_mul_simple(*min_val, ten, min_val)) {
-            min_scl++;
-            set_scale(min_val, min_scl);
+    while (min_scale != max_scale) {
+        if (min_scale < MAX_POWER && !Simple_Mul(*min_value, ten, min_value)) {
+            min_scale++;
+
+            Set_Scale(min_value, min_scale);
+
         } else {
-            s21_bank_rounding(max_val, max_scl - min_scl);
-        break;
+            Bank_Round(max_value, max_scale - min_scale);
+
+            break;
         }
     }
 
-    dec1->bits[3] = v1;
-    dec2->bits[3] = v2;
-    set_scale(min_val, min_scl);
-    set_scale(max_val, min_scl);
+    num1->bits[SCALE] = temp1;
+    num2->bits[SCALE] = temp2;
+
+    Set_Scale(min_value, min_scale);
+    Set_Scale(max_value, min_scale);
 }
 
-int s21_add(s21_decimal dec1, s21_decimal dec2, s21_decimal* result) {
-    int is_overfull = OK;
+int s21_add(s21_decimal value1, s21_decimal value2, s21_decimal *result) {
+    ARITHMETHIC_RES res = ARITHMETHIC_OK;
 
-    normalize(&dec1, &dec2);
-    int exp = get_scale(dec1);
-    int sign_1 = get_sign(dec1);
-    int sign_2 = get_sign(dec2);
+    Normalize(&value1, &value2);
 
-    if (!(sign_1 ^ sign_2)) {
-        is_overfull = s21_add_simple(dec1, dec2, result);
-        set_sign(result, sign_1);
-        if (is_overfull) {
-            if (sign_1) {
-                is_overfull = ARITHMETHIC_SMALL_INFINITY;
-            } else {
-                is_overfull = ARITHMETHIC_BIG_INFINITY;
-            }
+    int scale1 = Get_Scale(value1);
+    int sign1 = Get_Sign(value1);
+    int sign2 = Get_Sign(value2);
+
+    if (!(sign1 ^ sign2)) {
+
+        res = Simple_Add(value1, value2, result);
+
+        Set_Sign(result, sign1);
+
+        if (res) {
+
+            if (sign1) res = ARITHMETHIC_SMALL_INFINITY;
+
+            else res = ARITHMETHIC_BIG_INFINITY;
+            
         }
-    } else if (s21_is_less_or_equal_simple(dec1, dec2)) {
-        s21_sub_simple(dec2, dec1, result);
-        set_sign(result, sign_2);
+    } else if (Simple_Is_Less_Or_Equal(value1, value2)) {
+        Simple_Sub(value2, value1, result);
+        Set_Sign(result, sign2);
     } else {
-        s21_sub_simple(dec1, dec2, result);
-        set_sign(result, sign_1);
+        Simple_Sub(value1, value2, result);
+        Set_Sign(result, sign1);
     }
 
-    if (is_overfull && exp > 0) {
-        s21_bank_rounding(&dec1, 1);
-        s21_bank_rounding(&dec2, 1);
-        is_overfull = s21_add(dec1, dec2, result);
-    } else {
-        set_scale(result, exp);
-    }
+    if (res && scale1 > 0) {
 
-    return is_overfull;
+        Bank_Round(&value1, 1);
+        Bank_Round(&value2, 1);
+
+        res = s21_add(value1, value2, result);
+        
+    } else Set_Scale(result, scale1);
+    
+    return res;
 }
 
-int s21_sub(s21_decimal dec1, s21_decimal dec2, s21_decimal *result) {
-    int is_overfull = OK;
-    set_sign(&dec2, !get_sign(dec2));
-    is_overfull = s21_add(dec1, dec2, result);
+int s21_sub(s21_decimal value1, s21_decimal value2, s21_decimal *result) {
+    ARITHMETHIC_RES res = ARITHMETHIC_OK;
 
-    return is_overfull;
+    Set_Sign(&value2, !Get_Sign(value2));
+
+    res = s21_add(value1, value2, result);
+
+    return res;
 }
 
-int s21_mul(s21_decimal dec1, s21_decimal dec2, s21_decimal *result) {
-    int is_overfull = s21_mul_simple(dec1, dec2, result);
+int s21_mul(s21_decimal value1, s21_decimal value2, s21_decimal *result) {
+    ARITHMETHIC_RES res = Simple_Mul(value1, value2, result);
 
-    return is_overfull;
+    return res;
 }
 
-int s21_div(s21_decimal dec1, s21_decimal dec2, s21_decimal *result) {
-    s21_decimal nul = {0};
-    if (s21_is_equal(dec2, nul)) {
-        return ARITHMETHIC_ZERO_DIV;
-    }
-    s21_div_simple(dec1, dec2, result);
+int s21_div(s21_decimal value1, s21_decimal value2, s21_decimal *result) {
+    s21_decimal null_decimal = {0};
 
-    return OK;
+    if (s21_is_equal(value2, null_decimal)) return ARITHMETHIC_ZERO_DIV;
+    
+    Simple_Div(value1, value2, result);
+
+    return ARITHMETHIC_OK;
 }

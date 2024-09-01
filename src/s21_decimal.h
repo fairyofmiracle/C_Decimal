@@ -19,12 +19,8 @@
 #define MAX_HIGHT_BIT 95
 #define MAX_BIT 0xFFFFFFFF
 #define MAX_POWER 28
+#define BUFF_SIZE 128
 
-#define s21_NAN (__builtin_nanf(""))
-#define s21_INF (__builtin_inff())
-#define is_nan(x) __builtin_isnan(x)
-#define is_inf(x) __builtin_isinf(x)
-#define is_negative(x) ((x) < 0)
 #define s21_abs(x) ((x) < 0) ? (-(x)) : ((x))
 
 #define DECIMAL_MAX                           \
@@ -46,8 +42,6 @@ typedef enum {
   ARITHMETHIC_SMALL_INFINITY,
   ARITHMETHIC_ZERO_DIV
 } ARITHMETHIC_RES;
-
-typedef enum ARITHMETIC_OPERATIONS{ PLUS, MIN, MUL, DIV } ARITHMETIC_OPERATIONS;
 
 typedef enum {
   OK,
@@ -130,47 +124,47 @@ extern int s21_negate(s21_decimal value, s21_decimal *result);
 // Bit Manipulation Functions
 // ------------------------------------
 
-int get_sign(s21_decimal number);
-void set_sign(s21_decimal* number, int sign);
-int get_scale(s21_decimal number);
-void set_scale(s21_decimal* number, int scale);
-int get_bit(s21_decimal number, int bit);
-void set_bit(s21_decimal* number, int bit, int sign);
-int shift_left(s21_decimal* number);
-int shift_right(s21_decimal* number);
+int Get_Sign(s21_decimal number);
+void Set_Sign(s21_decimal *number, int sign);
+int Get_Scale(s21_decimal number);
+void Set_Scale(s21_decimal *number, int scale);
+int Get_Bit(s21_decimal number, int bit);
+void Set_Bit(s21_decimal *number, int bit, int sign);
+int Shift_Left(s21_decimal *number);
+int Shift_Right(s21_decimal *number);
 
 // ------------------------------------
 // Initialization Functions
 // ------------------------------------
 
-void initial_num(s21_decimal* number);
+void Init_Decimal_Num(s21_decimal *number);
 
 // ------------------------------------
 // Simple Arithmetic Operations
 // ------------------------------------
 
-int s21_add_simple(s21_decimal dec1, s21_decimal dec2, s21_decimal *result);
-void s21_sub_simple(s21_decimal dec1, s21_decimal dec2, s21_decimal *result);
-int s21_mul_simple(s21_decimal dec1, s21_decimal dec2, s21_decimal *result);
-s21_decimal s21_div_simple(s21_decimal dec1, s21_decimal dec2, s21_decimal* result);
-void remaind(s21_decimal dec1, s21_decimal dec2, s21_decimal *res);
+int Simple_Add(s21_decimal value1, s21_decimal value2, s21_decimal *result);
+void Simple_Sub(s21_decimal value1, s21_decimal value2, s21_decimal *result);
+int Simple_Mul(s21_decimal value1, s21_decimal value2, s21_decimal *result);
+s21_decimal Simple_Div(s21_decimal value1, s21_decimal value2, s21_decimal *result);
+void Remaind(s21_decimal value1, s21_decimal value2, s21_decimal *res);
 
 // ------------------------------------
 // Comparison Operations
 // ------------------------------------
 
-int s21_is_less_simple(s21_decimal dec1, s21_decimal dec2);
-int s21_is_equal_simple(s21_decimal dec1, s21_decimal dec2);
-int s21_is_less_or_equal_simple(s21_decimal dec1, s21_decimal dec2);
-int s21_is_greater_simple(s21_decimal dec1, s21_decimal dec2);
-int s21_is_greater_or_equal_simple(s21_decimal dec1, s21_decimal dec2);
-int s21_is_not_equal_simple(s21_decimal dec1, s21_decimal dec2);
+int Simple_Is_Less(s21_decimal num1, s21_decimal num2);
+int Simple_Is_Equal(s21_decimal num1, s21_decimal num2);
+int Simple_Is_Less_Or_Equal(s21_decimal num1, s21_decimal num2);
+int Simple_Is_Greater(s21_decimal num1, s21_decimal num2);
+int Simple_Is_Greater_Or_Equal(s21_decimal num1, s21_decimal num2);
+int Simple_Is_Not_Equal(s21_decimal num1, s21_decimal num2);
 
 // ------------------------------------
 // Utility Functions
 // ------------------------------------
 
-void s21_bank_rounding(s21_decimal *value, int count);
-void normalize(s21_decimal* dec1, s21_decimal* dec2);
+void Bank_Round(s21_decimal *value, int count);
+void Normalize(s21_decimal *num1, s21_decimal *num2);
 
 #endif
