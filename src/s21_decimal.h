@@ -23,9 +23,9 @@
   (s21_decimal) {                             \
     { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0 } \
   }
-#define DECIMAL_MIN                                                     \
-  (s21_decimal) {                                                       \
-    { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 1 << HIGHEST_BIT_IN_32_BIT_PART} \
+#define DECIMAL_MIN                                                         \
+  (s21_decimal) {                                                           \
+    { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 1 << HIGHEST_BIT_IN_32_BIT_PART } \
   }
 
 typedef struct {
@@ -142,7 +142,8 @@ void Init_Decimal_Num(s21_decimal *number);
 int Simple_Add(s21_decimal value1, s21_decimal value2, s21_decimal *result);
 void Simple_Sub(s21_decimal value1, s21_decimal value2, s21_decimal *result);
 int Simple_Mul(s21_decimal value1, s21_decimal value2, s21_decimal *result);
-s21_decimal Simple_Div(s21_decimal value1, s21_decimal value2, s21_decimal *result);
+s21_decimal Simple_Div(s21_decimal value1, s21_decimal value2,
+                       s21_decimal *result);
 
 // ------------------------------------
 // Comparison Operations
