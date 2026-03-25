@@ -1,6 +1,6 @@
-#include "s21_decimal.h"
+#include "decimal.h"
 
-void Normalize(s21_decimal* num1, s21_decimal* num2) {
+void Normalize(decimal_t* num1, decimal_t* num2) {
   int scale1 = Get_Scale(*num1);
   int scale2 = Get_Scale(*num2);
 
@@ -10,11 +10,11 @@ void Normalize(s21_decimal* num1, s21_decimal* num2) {
   int min_scale = (scale1 < scale2) ? scale1 : scale2;
   int max_scale = (scale1 > scale2) ? scale1 : scale2;
 
-  s21_decimal* min_value = (scale1 < scale2) ? num1 : num2;
-  s21_decimal* max_value = (scale1 > scale2) ? num1 : num2;
-  s21_decimal ten;
+  decimal_t* min_value = (scale1 < scale2) ? num1 : num2;
+  decimal_t* max_value = (scale1 > scale2) ? num1 : num2;
+  decimal_t ten;
 
-  s21_from_int_to_decimal(10, &ten);
+  decimal_from_int(10, &ten);
 
   while (min_scale != max_scale) {
     if (min_scale < MAX_POWER && !Simple_Mul(*min_value, ten, min_value)) {
@@ -36,7 +36,7 @@ void Normalize(s21_decimal* num1, s21_decimal* num2) {
   Set_Scale(max_value, min_scale);
 }
 
-int s21_add(s21_decimal value1, s21_decimal value2, s21_decimal* result) {
+int decimal_add(decimal_t value1, decimal_t value2, decimal_t* result) {
   ARITHMETHIC_RES res = ARITHMETHIC_OK;
 
   Normalize(&value1, &value2);
@@ -69,7 +69,7 @@ int s21_add(s21_decimal value1, s21_decimal value2, s21_decimal* result) {
     Bank_Round(&value1, 1);
     Bank_Round(&value2, 1);
 
-    res = s21_add(value1, value2, result);
+    res = decimal_add(value1, value2, result);
 
   } else
     Set_Scale(result, scale1);
@@ -77,26 +77,26 @@ int s21_add(s21_decimal value1, s21_decimal value2, s21_decimal* result) {
   return res;
 }
 
-int s21_sub(s21_decimal value1, s21_decimal value2, s21_decimal* result) {
+int decimal_sub(decimal_t value1, decimal_t value2, decimal_t* result) {
   ARITHMETHIC_RES res = ARITHMETHIC_OK;
 
   Set_Sign(&value2, !Get_Sign(value2));
 
-  res = s21_add(value1, value2, result);
+  res = decimal_add(value1, value2, result);
 
   return res;
 }
 
-int s21_mul(s21_decimal value1, s21_decimal value2, s21_decimal* result) {
+int decimal_mul(decimal_t value1, decimal_t value2, decimal_t* result) {
   ARITHMETHIC_RES res = Simple_Mul(value1, value2, result);
 
   return res;
 }
 
-int s21_div(s21_decimal value1, s21_decimal value2, s21_decimal* result) {
-  s21_decimal null_decimal = {0};
+int decimal_div(decimal_t value1, decimal_t value2, decimal_t* result) {
+  decimal_t null_decimal = {0};
 
-  if (s21_is_equal(value2, null_decimal)) return ARITHMETHIC_ZERO_DIV;
+  if (decimal_is_equal(value2, null_decimal)) return ARITHMETHIC_ZERO_DIV;
 
   Simple_Div(value1, value2, result);
 

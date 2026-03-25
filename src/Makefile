@@ -3,14 +3,14 @@ CFLAGS = -Wall -Wextra -Werror -std=c11
 GCOV_FLAGS = -fprofile-arcs -ftest-coverage
 CHECK_LIBS = -lcheck -lm -pthread -lrt -lsubunit
 
-SRC = s21_decimal.c comprasion_operators.c converters.c arithmetic_operators.c other_functions.c
+SRC = decimal.c comprasion_operators.c converters.c arithmetic_operators.c other_functions.c
 OBJ = $(SRC:.c=.o)
 OBJ_COV = $(SRC:.c=.gcov.o)
 TEST_SRC = tests/tests.c
 TEST_OBJ = $(TEST_SRC:.c=.o)
 TEST_OBJ_COV = $(TEST_SRC:.c=.gcov.o)
-TARGET = s21_decimal.a
-TARGET_COV = s21_decimal_cov.a
+TARGET = decimal.a
+TARGET_COV = decimal_cov.a
 TEST_BIN = tests/tests
 GCOV_REPORT_DIR = gcov_report
 
@@ -42,7 +42,7 @@ gcov_report: $(TARGET_COV) $(TEST_OBJ_COV)
 	$(CC) $(CFLAGS) $(GCOV_FLAGS) -o $(TEST_BIN) $(TEST_OBJ_COV) $(TARGET_COV) $(CHECK_LIBS)
 	./$(TEST_BIN)
 	mkdir -p $(GCOV_REPORT_DIR)
-	lcov -t "s21_decimal" -o $(GCOV_REPORT_DIR)/coverage.info -c -d .
+	lcov -t "decimal" -o $(GCOV_REPORT_DIR)/coverage.info -c -d .
 	genhtml -o $(GCOV_REPORT_DIR) $(GCOV_REPORT_DIR)/coverage.info
 	rm -f $(TEST_BIN) $(TEST_OBJ_COV) $(TARGET_COV) *.gcda *.gcno *.gcov.o *.gcov.gcno
 	rm -f */*.gcov.o */*.gcov.gcno

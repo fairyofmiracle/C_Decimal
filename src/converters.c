@@ -1,6 +1,6 @@
-#include "s21_decimal.h"
+#include "decimal.h"
 
-int s21_from_int_to_decimal(int src, s21_decimal *dst) {
+int decimal_from_int(int src, decimal_t *dst) {
   Init_Decimal_Num(dst);
 
   dst->bits[LOW_BIT] = (src >= 0) ? src : -src;
@@ -33,7 +33,7 @@ static int count_str_float(float src, char *str_src) {
   return count_str;
 }
 
-int s21_from_float_to_decimal(float src, s21_decimal *dst) {
+int decimal_from_float(float src, decimal_t *dst) {
   Init_Decimal_Num(dst);
 
   if (fabsf(src) < 1e-28 && fabsf(src) > 0) return ERROR;
@@ -41,15 +41,15 @@ int s21_from_float_to_decimal(float src, s21_decimal *dst) {
   char str_src[BUFF_SIZE];
   int count_str = count_str_float(src, str_src), is_overfull = 0;
 
-  s21_decimal ten;
-  s21_from_int_to_decimal(10, &ten);
+  decimal_t ten;
+  decimal_from_int(10, &ten);
 
   for (size_t i = 0; i < strlen(str_src); i++) {
     if (str_src[i] != '.' && str_src[i] != '-') {
-      s21_decimal add;
-      s21_from_int_to_decimal(str_src[i] - '0', &add);
+      decimal_t add;
+      decimal_from_int(str_src[i] - '0', &add);
       Simple_Add(*dst, add, dst);
-      is_overfull = s21_mul(*dst, ten, dst);
+      is_overfull = decimal_mul(*dst, ten, dst);
     }
   }
 
@@ -61,13 +61,13 @@ int s21_from_float_to_decimal(float src, s21_decimal *dst) {
   return OK;
 }
 
-int s21_from_decimal_to_int(s21_decimal src, int *dst) {
+int decimal_to_int(decimal_t src, int *dst) {
   if (!dst) return ERROR;
 
   int exp = Get_Scale(src);
 
-  s21_decimal ten;
-  s21_from_int_to_decimal(10, &ten);
+  decimal_t ten;
+  decimal_from_int(10, &ten);
 
   while (exp > 0) {
     Simple_Div(src, ten, &src);
@@ -83,14 +83,14 @@ int s21_from_decimal_to_int(s21_decimal src, int *dst) {
   return OK;
 }
 
-int s21_from_decimal_to_float(s21_decimal src, float *dst) {
+int decimal_to_float(decimal_t src, float *dst) {
   int sign_flag = Get_Sign(src);
   long double temp = 0;
 
-  s21_decimal res = {0}, ten = {0};
+  decimal_t res = {0}, ten = {0};
 
-  s21_from_int_to_decimal(10, &ten);
-  s21_truncate(src, &res);
+  decimal_from_int(10, &ten);
+  decimal_truncate(src, &res);
 
   int sign;
 
@@ -99,8 +99,8 @@ int s21_from_decimal_to_float(s21_decimal src, float *dst) {
     temp += sign * pow(2, i);
   }
 
-  s21_decimal float_part = {0};
-  s21_sub(src, res, &float_part);
+  decimal_t float_part = {0};
+  decimal_sub(src, res, &float_part);
 
   int scale = Get_Scale(src);
   long double lf_part = 0;

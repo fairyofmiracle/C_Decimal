@@ -50,3 +50,12 @@ modules.order
 Module.symvers
 Mkfile.old
 dkms.conf
+
+# IDE / editor
+.vscode/
+
+# Coverage / test artifacts
+gcov_report/
+*.gcda
+*.gcno
+*.gcov

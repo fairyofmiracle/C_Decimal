@@ -1,6 +1,6 @@
-#include "s21_decimal.h"
+#include "decimal.h"
 
-int s21_is_less(s21_decimal num1, s21_decimal num2) {
+int decimal_is_less(decimal_t num1, decimal_t num2) {
   int res;
   int sign_1 = Get_Sign(num1);
   int sign_2 = Get_Sign(num2);
@@ -18,13 +18,13 @@ int s21_is_less(s21_decimal num1, s21_decimal num2) {
   return res;
 }
 
-int s21_is_equal(s21_decimal num1, s21_decimal num2) {
+int decimal_is_equal(decimal_t num1, decimal_t num2) {
   int res;
   int sign_1 = Get_Sign(num1);
   int sign_2 = Get_Sign(num2);
 
-  s21_decimal null_decimal;
-  s21_from_int_to_decimal(0, &null_decimal);
+  decimal_t null_decimal;
+  decimal_from_int(0, &null_decimal);
 
   if (sign_1 ^ sign_2) {
     res = FALSE;
@@ -40,18 +40,18 @@ int s21_is_equal(s21_decimal num1, s21_decimal num2) {
   return res;
 }
 
-int s21_is_less_or_equal(s21_decimal num1, s21_decimal num2) {
-  return s21_is_less(num1, num2) || s21_is_equal(num1, num2);
+int decimal_is_less_or_equal(decimal_t num1, decimal_t num2) {
+  return decimal_is_less(num1, num2) || decimal_is_equal(num1, num2);
 }
 
-int s21_is_greater(s21_decimal num1, s21_decimal num2) {
-  return !s21_is_less_or_equal(num1, num2);
+int decimal_is_greater(decimal_t num1, decimal_t num2) {
+  return !decimal_is_less_or_equal(num1, num2);
 }
 
-int s21_is_greater_or_equal(s21_decimal num1, s21_decimal num2) {
-  return s21_is_greater(num1, num2) || s21_is_equal(num1, num2);
+int decimal_is_greater_or_equal(decimal_t num1, decimal_t num2) {
+  return decimal_is_greater(num1, num2) || decimal_is_equal(num1, num2);
 }
 
-int s21_is_not_equal(s21_decimal num1, s21_decimal num2) {
-  return !s21_is_equal(num1, num2);
+int decimal_is_not_equal(decimal_t num1, decimal_t num2) {
+  return !decimal_is_equal(num1, num2);
 }
